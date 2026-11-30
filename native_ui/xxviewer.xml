@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模型查看器的游戏内地图面板。由 native_ui.py 装进 resource.dpk 的 gui/group/xxviewer/，挂在登录界面 section:user_entry 里。
+     默认隐藏，只有 gcchat.so 插件（模型查看器）会通过 ui.c 里的 XXV_Show 打开它。 -->
+<skin>
+
+<import uri="/group/common.xml"/>
+
+<resource>
+  <script name="xxviewer" module="ui_xxviewer" uri="xxviewer.cc"/>
+</resource>
+
+<!-- mouse_able：整屏都算界面，鼠标不再穿透给场景。否则场景会做鼠标悬停高亮，整个地面变色。
+     右键拖动和滚轮由插件在窗口过程里先拦下，不受影响。 -->
+<control name="group:xxviewer" align="xy" isolate_align="true" reg_global="true" visible="false" mouse_able="true" on_mouse="xxviewer.on_root_mouse">
+  <!-- 载入画面：照抄游戏切换场景时的 group/areatrans_load（背景图、上下装饰条、进度条框）。
+       放在第一个，画在最上面。地图载入是一次同步调用，插件会先等它画出来再开始载入。 -->
+  <panel name="xxv_loading" align="xy" isolate_align="true" visible="false" mouse_able="true">
+    <panel align="y2" size="200,105" isolate_align="true" padding="10,0,11,0">
+      <panel isolate_align="true" align="xy" padding="32,16,26,0">
+        <panel align="xy">
+          <picture_frame name="xxv_progress" align="none" size="100,80" fill_center="true" fill_repeat="true" padding="5,0,96,0" image="image/loading/frm_progress.png|0,20,120,80"/>
+        </panel>
+      </panel>
+      <panel isolate_align="true" align="xy" padding="0,40,0,0">
+        <picture_frame align="y1" size="100,36" fill_center="false" fill_repeat="true" isolate_align="true" padding="50,0,50,18" image="image/loading/frm_progress_b.png|1,14,255,36"/>
+      </panel>
+    </panel>
+    <backcloth align="y1" size="0,44" fill_mode="scale_fill" image_range="2,1" images="image/loading/frm_head_l.png|0,0,1024,44?image/loading/frm_head_r.png|0,0,656,44"/>
+    <backcloth align="y2" size="0,92" fill_mode="scale_fill" image_range="2,1" images="image/loading/frm_foot_l.png|0,0,1024,92?image/loading/frm_foot_r.png|0,0,656,92"/>
+    <visible_panel size="25,20" align="y2">
+      <label align="pin_y1" name="xxv_load_tip" text_color="#FFFFFFFF" font_size="18" font_edge="edge" shade_color="#FF000000" style="cmn_lb_name"/>
+    </visible_panel>
+    <panel align="xy" isolate_align="true">
+      <backcloth name="xxv_backdrop" align="xy" image_range="2,2" fill_mode="scale_fill"/>
+    </panel>
+  </panel>
+
+  <!-- 选中模型头顶的“当前选中”。插件每帧把头顶投影到屏幕上，脚本把它摆过去。样式照游戏头顶文字（art 字体、描边） -->
+  <panel name="xxs_head" size="160,24" align="pin_x1y1" margin="0,0,0,0" visible="false" isolate_align="true">
+    <label name="xxs_head_text" text="当前选中" align="pin_xy" auto_size="true" font_face="art" font_size="16" font_edge="edge" shade_color="#FF000000" text_color="#FFFFD700"/>
+  </panel>
+
+  <!-- 二级菜单：当前模型的全部动画。名字由插件逐个送进来（xxa_put） -->
+  <panel name="xxa_menu" size="280,452" align="pin_x1y1" margin="0,0,0,0" visible="false" isolate_align="true" mouse_able="true">
+    <panel align="xy" margin="16,40,16,12">
+      <label name="xxa_title" text="" align="y1" size="0,24" font_size="13" text_color="#FFE8B17B"/>
+      <image_button text="回到待机" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_anim_stop"/>
+      <image_button name="xxa_row_0" text="" align="y1" size="0,27" margin="0,3,0,0" visible="false" reference="cmn_btn_fill" on_click="xxviewer.on_anim_row"/>
+      <image_button name="xxa_row_1" text="" align="y1" size="0,27" margin="0,3,0,0" visible="false" reference="cmn_btn_fill" on_click="xxviewer.on_anim_row"/>
+      <image_button name="xxa_row_2" text="" align="y1" size="0,27" margin="0,3,0,0" visible="false" reference="cmn_btn_fill" on_click="xxviewer.on_anim_row"/>
+      <image_button name="xxa_row_3" text="" align="y1" size="0,27" margin="0,3,0,0" visible="false" reference="cmn_btn_fill" on_click="xxviewer.on_anim_row"/>
+      <image_button name="xxa_row_4" text="" align="y1" size="0,27" margin="0,3,0,0" visible="false" reference="cmn_btn_fill" on_click="xxviewer.on_anim_row"/>
+      <image_button name="xxa_row_5" text="" align="y1" size="0,27" margin="0,3,0,0" visible="false" reference="cmn_btn_fill" on_click="xxviewer.on_anim_row"/>
+      <image_button name="xxa_row_6" text="" align="y1" size="0,27" margin="0,3,0,0" visible="false" reference="cmn_btn_fill" on_click="xxviewer.on_anim_row"/>
+      <image_button name="xxa_row_7" text="" align="y1" size="0,27" margin="0,3,0,0" visible="false" reference="cmn_btn_fill" on_click="xxviewer.on_anim_row"/>
+      <image_button name="xxa_row_8" text="" align="y1" size="0,27" margin="0,3,0,0" visible="false" reference="cmn_btn_fill" on_click="xxviewer.on_anim_row"/>
+      <image_button name="xxa_row_9" text="" align="y1" size="0,27" margin="0,3,0,0" visible="false" reference="cmn_btn_fill" on_click="xxviewer.on_anim_row"/>
+      <panel align="y1" size="0,30" margin="0,6,0,0">
+        <image_button text="上一页" align="x1" size="80,25" reference="cmn_btn_fill" on_click="xxviewer.on_anim_prev"/>
+        <image_button text="下一页" align="x2" size="80,25" reference="cmn_btn_fill" on_click="xxviewer.on_anim_next"/>
+      </panel>
+    </panel>
+    <panel align="xy" reference="cmn_border_clean"/>
+  </panel>
+
+  <!-- 点场景里的模型弹出的菜单。插件用引擎的 GetRay 判断点中了哪个模型，脚本把菜单摆到鼠标位置 -->
+  <panel name="xxm_menu" size="210,322" align="pin_x1y1" margin="0,0,0,0" visible="false" isolate_align="true" mouse_able="true">
+    <panel align="xy" margin="16,40,16,12">
+      <label name="xxm_title" text="" align="y1" size="0,26" font_size="13" text_color="#FFE8B17B"/>
+      <image_button name="xxm_1" text="删除" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
+      <image_button name="xxm_2" text="左转 45°" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
+      <image_button name="xxm_3" text="右转 45°" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
+      <image_button name="xxm_4" text="放大" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
+      <image_button name="xxm_5" text="缩小" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
+      <image_button name="xxm_6" text="移到视角中心" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
+      <image_button name="xxm_7" text="动画 &gt;" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
+      <image_button name="xxm_0" text="关闭" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
+    </panel>
+    <panel align="xy" reference="cmn_border_clean"/>
+  </panel>
+
+  <image_button name="xxv_toggle" text="切换地图" align="pin_x2y1" size="96,27" margin="0,12,16,0" isolate_align="true" reference="cmn_btn_fill" on_click="xxviewer.on_toggle"/>
+  <image_button name="xxc_toggle" text="添加角色" align="pin_x2y1" size="96,27" margin="0,12,118,0" isolate_align="true" reference="cmn_btn_fill" on_click="xxviewer.on_char_toggle"/>
+
+  <!-- 脚本里的中文常量会被按非中文代码页读坏（这个 Wine 环境不是中文区域），中文都放在这里 -->
+  <panel name="xxv_text" size="1,1" align="pin_x1y1" visible="false" isolate_align="true">
+@@DATA@@
+    <label name="xxv_msg_title" text="当前地图："/>
+    <label name="xxv_msg_nomap" text="（还没有载入）"/>
+    <label name="xxv_msg_loading" text="正在载入，画面会停几秒……"/>
+    <label name="xxv_msg_loading_tip" text="正在载入："/>
+    <label name="xxv_msg_failed" text="载入失败，详情看 release/xxviewer.log"/>
+    <label name="xxv_msg_page" text="当前页"/>
+    <label name="xxv_msg_total" text="总"/>
+    <label name="xxv_msg_none" text="没有匹配的地图"/>
+@@CDATA@@
+    <label name="xxc_msg_title" text="点一行把角色放到视角中心"/>
+    <label name="xxc_msg_added" text="已添加："/>
+    <label name="xxc_msg_failed" text="添加失败（还没有载入地图？详情看 release/xxviewer.log）"/>
+    <label name="xxc_msg_none" text="没有匹配的角色"/>
+    <label name="xxa_msg_title" text="动画 "/>
+    <label name="xxa_msg_loading" text="正在读取动画……"/>
+    <label name="xxa_msg_none" text="这个模型没有动画"/>
+@@ANIMDATA@@
+    <label name="xxm_msg_model" text="（网页添加的模型）"/>
+    <label name="xxc_cat_0" text="分类：全部"/>
+    <label name="xxc_cat_1" text="分类：主角 / NPC"/>
+    <label name="xxc_cat_2" text="分类：怪物"/>
+    <label name="xxc_cat_3" text="分类：动物"/>
+    <label name="xxc_cat_4" text="分类：野兽"/>
+    <label name="xxc_cat_5" text="分类：静物"/>
+    <label name="xxc_cat_6" text="分类：特殊 / 粒子"/>
+    <label name="xxc_cat_7" text="分类：动画"/>
+    <label name="xxc_cat_8" text="分类：其他"/>
+  </panel>
+
+  <panel name="xxv_list" size="340,592" align="pin_x2y1" margin="0,44,10,0" visible="false" isolate_align="true" mouse_able="true">
+    <!-- 先写的子控件画在上面，所以窗口边框（游戏标准窗口 cmn_border_clean）放在最后 -->
+    <panel align="xy" margin="24,44,24,20">
+      <label name="xxv_title" text="" align="y1" size="0,28" font_size="16" text_color="#FFE8B17B"/>
+      <panel align="y1" size="0,32">
+        <picture_frame align="xy" margin="0,0,61,0" reference="cmn_frm_edit">
+          <text_box name="xxv_search" align="xy" margin="8,4,8,3" limit="24" reference="cmn_box_plain" on_key="xxviewer.on_search_key"/>
+        </picture_frame>
+        <image_button text="搜索" align="x2" size="56,27" reference="cmn_btn_fill" on_click="xxviewer.on_search"/>
+      </panel>
+@@ROWS@@
+      <panel align="y1" size="0,32" margin="0,4,0,0">
+        <image_button text="上一页" align="x1" size="68,25" reference="cmn_btn_fill" on_click="xxviewer.on_prev"/>
+        <image_button text="下一页" align="x2" size="68,25" reference="cmn_btn_fill" on_click="xxviewer.on_next"/>
+      </panel>
+      <label name="xxv_page" text="" align="y1" size="0,24" font_size="13" text_color="#FFFFDD88"/>
+    </panel>
+    <panel align="xy" reference="cmn_border_clean"/>
+  </panel>
+
+  <!-- 添加角色：cha_pic 表，和网页左边的列表一样 -->
+  <panel name="xxc_list" size="440,600" align="pin_x2y1" margin="0,44,10,0" visible="false" isolate_align="true" mouse_able="true">
+    <panel align="xy" margin="24,44,24,20">
+      <label name="xxc_title" text="" align="y1" size="0,28" font_size="14" text_color="#FFE8B17B"/>
+      <panel align="y1" size="0,32">
+        <picture_frame align="xy" margin="0,0,61,0" reference="cmn_frm_edit">
+          <text_box name="xxc_search" align="xy" margin="8,4,8,3" limit="32" reference="cmn_box_plain" on_key="xxviewer.on_char_search_key"/>
+        </picture_frame>
+        <image_button text="搜索" align="x2" size="56,27" reference="cmn_btn_fill" on_click="xxviewer.on_char_search"/>
+      </panel>
+      <panel align="y1" size="0,32">
+        <image_button name="xxc_catbtn" text="" align="x1" size="200,27" reference="cmn_btn_fill" on_click="xxviewer.on_char_cat"/>
+      </panel>
+@@CROWS@@
+      <panel align="y1" size="0,32" margin="0,4,0,0">
+        <image_button text="上十页" align="x1" size="68,25" reference="cmn_btn_fill" on_click="xxviewer.on_char_prev10"/>
+        <image_button text="上一页" align="x1" size="68,25" reference="cmn_btn_fill" on_click="xxviewer.on_char_prev"/>
+        <image_button text="下十页" align="x2" size="68,25" reference="cmn_btn_fill" on_click="xxviewer.on_char_next10"/>
+        <image_button text="下一页" align="x2" size="68,25" reference="cmn_btn_fill" on_click="xxviewer.on_char_next"/>
+      </panel>
+      <label name="xxc_page" text="" align="y1" size="0,24" font_size="13" text_color="#FFFFDD88"/>
+    </panel>
+    <panel align="xy" reference="cmn_border_clean"/>
+  </panel>
+</control>
+
+</skin>

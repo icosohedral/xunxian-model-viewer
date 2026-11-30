@@ -1,0 +1,5 @@
+LIBRARY gcchat.so
+EXPORTS
+    GCChat_Create = gcchat_real.GCChat_Create
+    WHCMN_STATIC_INFO_In = gcchat_real.WHCMN_STATIC_INFO_In
+    WHNET_STATIC_INFO_In = gcchat_real.WHNET_STATIC_INFO_In

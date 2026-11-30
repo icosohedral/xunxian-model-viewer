@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>寻仙模型查看器</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #15130f; --panel: #1f1c17; --panel2: #29251e; --line: #3a342a;
+    --text: #ece4d4; --dim: #a39a88; --gold: #d9a441; --gold2: #f0c46a;
+    --jade: #5fb59a; --red: #d0644f; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(1200px 600px at 80% -10%, #2a2216 0%, var(--bg) 60%);
+    color: var(--text); font: 14px/1.5 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    display: grid; grid-template-rows: auto 1fr auto; height: 100vh; overflow: hidden;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 12px; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  button:hover:not(:disabled) { border-color: var(--gold); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: linear-gradient(#e0ad4c, #b98426); color: #1b1408; border-color: #e7b85a; font-weight: 600; }
+  button.danger:hover:not(:disabled) { border-color: var(--red); color: #ffb3a5; }
+  input[type=text], input[type=search], select {
+    background: #120f0b; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--gold); }
+
+  header {
+    display: flex; align-items: center; gap: 14px; padding: 12px 18px;
+    border-bottom: 1px solid var(--line); background: rgba(20,17,13,.85);
+  }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: 2px; color: var(--gold2); font-weight: 600; }
+  header .spacer { flex: 1; }
+  header .tip { color: var(--dim); font-size: 12px; }
+  @media (max-width: 1200px) { header .tip { display: none; } }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px;
+          background: var(--panel2); border: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #5b5346; }
+  .on .dot { background: var(--jade); box-shadow: 0 0 6px var(--jade); }
+  .on { color: var(--text); }
+
+  main { display: grid; grid-template-columns: minmax(340px, 38%) 1fr; gap: 14px; padding: 14px 18px; min-height: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; min-height: 0; }
+  .card h2 { margin: 0; padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--dim);
+             letter-spacing: 1px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+  .card h2 .grow { flex: 1; }
+  .body { padding: 12px 14px; }
+
+  /* 左栏 */
+  .search { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .search input[type=search] { width: 100%; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 2px 10px; font-size: 12px; border-radius: 99px; }
+  .chip.active { background: #3b2f18; border-color: var(--gold); color: var(--gold2); }
+  .opts { display: flex; gap: 14px; align-items: center; color: var(--dim); font-size: 12px; }
+  .list { overflow-y: auto; flex: 1; }
+  .row { display: grid; grid-template-columns: 58px 1fr auto; gap: 8px; align-items: center;
+         padding: 7px 14px; border-bottom: 1px solid #26221b; cursor: pointer; }
+  .row:hover { background: #2a251c; }
+  .row .id { color: var(--dim); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .tag { font-size: 11px; color: var(--dim); }
+  .row .go { opacity: 0; color: var(--gold2); font-size: 12px; }
+  .row:hover .go { opacity: 1; }
+  .more { padding: 10px; text-align: center; color: var(--dim); font-size: 12px; }
+
+  /* 右栏 */
+  .right { display: grid; grid-template-rows: auto auto auto 1fr; gap: 14px; min-height: 0; }
+  .mapbar { display: flex; gap: 8px; align-items: center; }
+  .mapbar input { width: 130px; }
+  .mapbar select { flex: 1; min-width: 0; }
+  .campad { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; color: var(--dim); font-size: 12px; }
+  .campad button { padding: 4px 9px; min-width: 34px; }
+  .campad .sep { width: 10px; }
+  #mapNow { color: var(--gold2); font-weight: normal; font-size: 12px; letter-spacing: 0; }
+  .models { display: flex; flex-wrap: wrap; gap: 8px; }
+  .model { padding: 6px 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); cursor: pointer; max-width: 260px; }
+  .model.cur { border-color: var(--gold); background: #33291a; }
+  .model b { display: block; font-size: 13px; }
+  .model small { color: var(--dim); font-size: 11px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty { color: var(--dim); font-size: 13px; }
+
+  .ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; }
+  .field label { display: flex; justify-content: space-between; color: var(--dim); font-size: 12px; margin-bottom: 4px; }
+  .field label b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--gold); }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .equip { display: flex; gap: 8px; }
+  .equip input { flex: 1; }
+
+  .anims { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; overflow-y: auto; align-content: start; }
+  .anim { padding: 8px 6px; text-align: center; }
+  .anim small { display: block; color: var(--dim); font-size: 11px; }
+  .anim.playing { border-color: var(--jade); background: #1d2c26; }
+  .animopts { display: flex; gap: 14px; align-items: center; color: var(--dim); font-size: 12px; font-weight: normal; letter-spacing: 0; }
+  .animopts input[type=range] { width: 110px; }
+
+  footer { border-top: 1px solid var(--line); background: #110f0c; height: 120px; overflow-y: auto;
+           font: 12px/1.5 ui-monospace, Menlo, monospace; padding: 6px 18px; color: var(--dim); }
+  footer .e { color: #ff9c8a; } footer .k { color: var(--gold2); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(10,8,6,.82); display: none; place-items: center; z-index: 5; }
+  .overlay.show { display: grid; }
+  .overlay .box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px 32px; width: 440px; text-align: center; }
+  .overlay h3 { margin: 0 0 6px; color: var(--gold2); font-weight: 600; letter-spacing: 2px; }
+  .overlay p { color: var(--dim); margin: 6px 0 18px; }
+  .overlay .launch { display: flex; gap: 8px; justify-content: center; }
+  .spin { width: 22px; height: 22px; border: 3px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: s 1s linear infinite; margin: 8px auto; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>寻仙 · 模型查看器</h1>
+  <span class="pill" id="pGame"><span class="dot"></span>游戏未运行</span>
+  <span class="pill" id="pPlugin"><span class="dot"></span>插件未就绪</span>
+  <span class="spacer"></span>
+  <span class="tip">游戏窗口别被完全挡住（和本页并排放）。在游戏窗口里：右键拖动转视角，滚轮缩放，WASD 移动（Shift 加速），F 对准模型</span>
+  <button id="bFront" disabled title="把游戏窗口切到最前面">显示游戏窗口</button>
+  <button id="bUi" disabled title="显示 / 隐藏游戏自己的界面（登录框等）">游戏界面</button>
+  <button id="bPause" disabled title="只用于录像模式：暂停录像">暂停录像</button>
+  <button id="bResume" disabled title="只用于录像模式：录像只有几十秒，播完客户端会自动退出">继续录像</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2><span class="grow">角色表 cha_pic</span><span id="count"></span></h2>
+    <div class="search">
+      <input type="search" id="q" placeholder="搜索名字、拼音路径或编号，例如：黄鼠狼、gw_、1024" autofocus>
+      <div class="chips" id="cats"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="withEquip" checked> 带上表里的装备</label>
+        <span>点一行就把模型放到游戏视角中心</span>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="right">
+    <div class="card">
+      <h2><span class="grow">地图背景</span><span id="mapNow">未载入</span></h2>
+      <div class="body">
+        <div class="mapbar">
+          <input type="search" id="mapQ" placeholder="筛选地图">
+          <select id="mapSel"></select>
+          <button class="primary" id="bMap" disabled>载入</button>
+        </div>
+        <div class="campad">
+          相机
+          <button data-c="walk 8 0" title="前进">↑</button>
+          <button data-c="walk -8 0" title="后退">↓</button>
+          <button data-c="walk 0 -8" title="左移">←</button>
+          <button data-c="walk 0 8" title="右移">→</button>
+          <span class="sep"></span>
+          <button data-c="yaw -20" title="向左转">⟲</button>
+          <button data-c="yaw +20" title="向右转">⟳</button>
+          <button data-c="pitch +10" title="更俯视">俯</button>
+          <button data-c="pitch -10" title="更平视">仰</button>
+          <button data-c="zoom -3" title="拉近">近</button>
+          <button data-c="zoom +3" title="拉远">远</button>
+          <span class="sep"></span>
+          <button id="bCamModel" title="相机对准当前模型">对准模型</button>
+        </div>
+        <div class="campad">
+          时间 <input type="range" id="hour" min="0" max="23" step="1" value="12" style="width:160px">
+          <b id="hourV">12:00</b>
+          <label><input type="checkbox" id="timeFlow" checked> 时间流动</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="grow">场景里的模型</span><button id="bClear" class="danger" disabled>全部清空</button></h2>
+      <div class="body"><div class="models" id="models"><span class="empty">还没有模型，从左边点一个</span></div></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="grow" id="curTitle">当前模型</span></h2>
+      <div class="body ctl">
+        <div class="field">
+          <label>朝向 <b id="rotV">0°</b></label>
+          <input type="range" id="rot" min="0" max="359" value="0" disabled>
+        </div>
+        <div class="field">
+          <label>缩放 <b id="scaleV">1.0×</b></label>
+          <input type="range" id="scale" min="0.1" max="5" step="0.05" value="1" disabled>
+        </div>
+        <div class="equip">
+          <input type="text" id="equipIn" placeholder="装备代码，多件用 * 连接，例如 m_wqa_001" disabled>
+          <button id="bEquip" disabled>加装备</button>
+        </div>
+        <div class="btns">
+          <button id="bHere" disabled title="把模型移到当前视角的中心">移到视角中心</button>
+          <button id="bUnequip" disabled>卸下装备</button>
+          <button id="bStop" disabled title="改播站立或休闲动作">回到待机</button>
+          <button id="bDel" class="danger" disabled>删除</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="min-height:0">
+      <h2>
+        <span class="grow">动作</span>
+        <span class="animopts">
+          <label><input type="checkbox" id="loop" checked> 循环</label>
+          <label>速度 <input type="range" id="speed" min="0.1" max="3" step="0.1" value="1"> <b id="speedV">1.0×</b></label>
+        </span>
+      </h2>
+      <div class="body anims" id="anims"><span class="empty">选中一个模型后，这里会列出它的全部动作</span></div>
+    </div>
+  </section>
+</main>
+
+<footer id="log"></footer>
+
+<div class="overlay" id="ov">
+  <div class="box" id="ovBox"></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const ANIM_HINT = { ddad: '倒地挨打', gjxx: '攻击休息', ad: '挨打', dd: '倒地', gj: '攻击', pb: '跑步', qs: '起身', sf: '施法', sw: '死亡', xdz: '小动作', xx: '休息', yun: '眩晕', zl: '走路', yd: '诱敌', jt: '交谈' };
+let rows = [], cats = {}, cat = 'all', shown = 200;
+let models = [], cur = null, ready = false, running = false, playing = null, launching = false;
+let maps = [], scene = false, curMap = '', mapLoading = false, uiShown = false;
+
+function log(msg, cls) {
+  const el = $('#log'), d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.textContent = `${new Date().toLocaleTimeString()}  ${msg}`;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+
+async function call(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || '失败');
+  return j;
+}
+
+async function cmd(c, quiet) {
+  try {
+    const j = await call('/api/cmd', { cmd: c });
+    const err = j.text.startsWith('ERR');
+    if (!quiet || err) log(`${c}  →  ${j.text.replace(/\n/g, '  ')}`, err ? 'e' : '');
+    return j.text;
+  } catch (e) { log(`${c}  →  ${e.message}`, 'e'); }
+}
+
+/* ---------- 状态 ---------- */
+function setPill(el, on, text) { el.classList.toggle('on', on); el.lastChild.textContent = text; }
+
+async function poll() {
+  try {
+    const r = await fetch('/api/status'); const s = await r.json();
+    running = s.running; ready = s.ready; scene = s.scene;
+    if (!mapLoading) { curMap = s.map; showMapNow(); }
+    setPill($('#pGame'), running, running ? '游戏运行中' : '游戏未运行');
+    setPill($('#pPlugin'), ready, ready ? '插件就绪' : (running ? '游戏加载中…' : '插件未就绪'));
+    renderOverlay(s);
+    if (scene && !models.length) refreshModels();
+  } catch (e) {
+    setPill($('#pGame'), false, '界面服务已停止');
+  }
+  setTimeout(poll, ready ? 6000 : 2500);
+}
+
+let ovState = '';
+function renderOverlay(s) {
+  const ov = $('#ov'), box = $('#ovBox');
+  const state = ready ? 'ready' : (running || launching) ? 'loading' : 'idle:' + (s.films || []).join(',');
+  if (state === ovState) return;   // 状态没变就不重画，免得冲掉用户选的录像
+  ovState = state;
+  if (ready) { ov.classList.remove('show'); launching = false; enable(); return; }
+  ov.classList.add('show'); enable();
+  if (running || launching) {
+    box.innerHTML = `<h3>正在启动游戏</h3><div class="spin"></div>
+      <p>不需要登录，大约 10～20 秒。<br>
+      加载时请让游戏窗口露在外面（别被别的窗口完全盖住），否则会一直卡在加载。</p>
+      <button id="bFront2">显示游戏窗口</button>`;
+    const f2 = $('#bFront2'); if (f2) f2.onclick = () => $('#bFront').click();
+    return;
+  }
+  const opts = '<option value="">干净场景（自己选地图）</option>' +
+    (s.films || []).map(f => `<option value="${f}">录像：${f}</option>`).join('');
+  box.innerHTML = `<h3>启动游戏</h3>
+    <p>不登录、不连服务器。干净场景会停在登录界面，<br>再在右边选一张地图当背景；录像模式会带着录像里的场景和人物。</p>
+    <div class="launch"><select id="film">${opts}</select>
+      <button class="primary" id="bLaunch">一键启动</button></div>`;
+  const b = $('#bLaunch');
+  if (b) b.onclick = async () => {
+    try { launching = true; const j = await call('/api/launch', { film: $('#film').value }); log(j.text, 'k'); renderOverlay(s); }
+    catch (e) { launching = false; ovState = ''; log(e.message, 'e'); renderOverlay(s); }
+  };
+}
+
+function enable() {
+  const has = scene && cur;
+  $('#bMap').disabled = !ready || mapLoading || !$('#mapSel').value;
+  $('#bUi').disabled = !ready;
+  document.querySelectorAll('.campad button, .campad input').forEach(b => b.disabled = !scene || mapLoading);
+  $('#bCamModel').disabled = !has;
+  ['#rot', '#scale', '#equipIn', '#bEquip', '#bHere', '#bUnequip', '#bStop', '#bDel'].forEach(s => $(s).disabled = !has);
+  $('#bClear').disabled = !(scene && models.length);
+  $('#bPause').disabled = $('#bResume').disabled = !scene || !!curMap;
+  $('#bFront').disabled = !running;
+}
+
+/* ---------- 地图 ---------- */
+function mapLabel(m) { return `${m.cn || '（无名）'} · ${m.name}${m.units > 30 ? ` · ${m.units} 块，载入较慢` : ''}`; }
+function showMapNow() {
+  const m = maps.find(x => x.name === curMap);
+  $('#mapNow').textContent = mapLoading ? '载入中…' : m ? `${m.cn || m.name}` : (scene ? '游戏自己的场景' : '未载入');
+}
+function renderMaps() {
+  const q = $('#mapQ').value.trim().toLowerCase(), keep = $('#mapSel').value;
+  const list = maps.filter(m => !q || m.name.includes(q) || (m.cn || '').includes(q));
+  $('#mapSel').innerHTML = list.map(m => `<option value="${m.name}">${esc(mapLabel(m))}</option>`).join('');
+  if (list.some(m => m.name === keep)) $('#mapSel').value = keep;
+  enable();
+}
+async function loadMaps() {
+  maps = (await call('/api/maps')).maps;
+  // 有中文名的在前，小地图在前
+  maps.sort((a, b) => (!a.cn - !b.cn) || (a.units - b.units) || a.name.localeCompare(b.name));
+  renderMaps();
+  const def = maps.find(m => m.name === 'fb_baxian01'); if (def) $('#mapSel').value = def.name;
+}
+$('#mapQ').oninput = renderMaps;
+$('#mapSel').onchange = enable;
+$('#bMap').onclick = async () => {
+  const m = maps.find(x => x.name === $('#mapSel').value); if (!m) return;
+  mapLoading = true; showMapNow(); enable();
+  log(`载入地图 ${m.cn || ''} ${m.name}…${m.units > 30 ? '（大地图，可能要几分钟）' : ''}`, 'k');
+  try {
+    const j = await call('/api/loadmap', { name: m.name });
+    const err = !j.text.startsWith('OK');
+    log(j.text.replace(/\n/g, '  '), err ? 'e' : 'k');
+    if (!err) {
+      curMap = m.name; scene = true; uiShown = false; cur = null;
+      $('#hour').value = 12; $('#hourV').textContent = '12:00'; $('#timeFlow').checked = true;
+      $('#curTitle').textContent = '当前模型'; $('#anims').innerHTML = '<span class="empty">选中一个模型后，这里会列出它的全部动作</span>';
+      refreshModels();
+    }
+  } catch (e) { log(e.message, 'e'); }
+  mapLoading = false; showMapNow(); enable();
+};
+let hourTimer;
+$('#hour').oninput = e => {
+  $('#hourV').textContent = `${e.target.value}:00`;
+  clearTimeout(hourTimer); hourTimer = setTimeout(() => cmd(`astro ${e.target.value} 0`, true), 80);
+};
+$('#timeFlow').onchange = e => cmd(`logic ${e.target.checked ? 1 : 0}`, true);
+document.querySelectorAll('.campad button[data-c]').forEach(b => b.onclick = () => cmd(b.dataset.c, true));
+$('#bCamModel').onclick = async () => {
+  const m = models.find(x => x.name === cur); if (!m) return;
+  cmd(`cam ${m.pos[0]} ${m.pos[2]}`, true);
+};
+$('#bUi').onclick = async () => { uiShown = !uiShown; await cmd(`ui ${uiShown ? 1 : 0}`); };
+
+/* ---------- 角色表 ---------- */
+async function loadRows() {
+  const j = await (await fetch('/api/rows')).json();
+  rows = j.rows; cats = j.categories;
+  const all = { all: '全部', ...cats, other: '其他' };
+  $('#cats').innerHTML = Object.entries(all).map(([k, v]) =>
+    `<button class="chip ${k === 'all' ? 'active' : ''}" data-c="${k}">${v}</button>`).join('');
+  $('#cats').onclick = e => {
+    const c = e.target.dataset.c; if (!c) return;
+    cat = c; shown = 200;
+    document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.c === c));
+    renderList();
+  };
+  renderList();
+}
+
+function filtered() {
+  const q = $('#q').value.trim().toLowerCase();
+  return rows.filter(r => (cat === 'all' || r.cat === cat) &&
+    (!q || String(r.id) === q || r.name.toLowerCase().includes(q) || r.path.toLowerCase().includes(q)));
+}
+
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function renderList() {
+  const f = filtered();
+  $('#count').textContent = `${f.length} / ${rows.length}`;
+  const html = f.slice(0, shown).map(r =>
+    `<div class="row" data-id="${r.id}" title="${esc(r.path)}${r.equip ? '\n装备：' + esc(r.equip) : ''}">
+       <span class="id">#${r.id}</span><span class="nm">${esc(r.name)}</span>
+       <span class="tag">${r.equip ? '有装备 · ' : ''}${r.scale}×</span></div>`).join('');
+  $('#list').innerHTML = html + (f.length > shown ? `<div class="more"><button id="bMore">再显示 200 条（共 ${f.length}）</button></div>` : '');
+  const m = $('#bMore'); if (m) m.onclick = () => { shown += 200; renderList(); };
+}
+
+$('#q').oninput = () => { shown = 200; renderList(); };
+$('#list').onclick = async e => {
+  const row = e.target.closest('.row'); if (!row) return;
+  if (!ready) { log('游戏还没就绪，等右上角显示「插件就绪」', 'e'); return; }
+  const r = rows.find(x => x.id === +row.dataset.id);
+  log(`放置 #${r.id} ${r.name} …`, 'k');
+  try {
+    const j = await call('/api/spawn', { id: r.id, equip: $('#withEquip').checked });
+    const err = j.text.includes('ERR');
+    log(j.text.replace(/\n/g, '  '), err ? 'e' : '');
+    if (!err) {
+      await refreshModels();
+      const name = (j.text.match(/OK (xxv_\d+)/) || [])[1];
+      if (name) { labels[name] = r.name; selectModel(name, true, parseFloat(r.scale) || 1); }
+    }
+  } catch (e) { log(e.message, 'e'); }
+};
+
+/* ---------- 场景里的模型 ---------- */
+const labels = {};
+async function refreshModels() {
+  try { models = (await call('/api/models')).models; } catch (e) { models = []; }
+  const c = models.find(m => m.current); if (c && !cur) cur = c.name;
+  if (cur && !models.some(m => m.name === cur)) cur = null;
+  $('#models').innerHTML = models.length ? models.map(m =>
+    `<div class="model ${m.name === cur ? 'cur' : ''}" data-n="${m.name}">
+       <b>${esc(labels[m.name] || m.name)}</b><small>${m.name} · ${esc(m.path.split('\\').pop())}</small></div>`).join('')
+    : (scene ? '<span class="empty">还没有模型，从左边点一个</span>' : '<span class="empty">先在上面载入一张地图</span>');
+  enable();
+}
+
+$('#models').onclick = e => { const m = e.target.closest('.model'); if (m) selectModel(m.dataset.n, false); };
+
+async function selectModel(name, fresh, scale) {
+  cur = name; playing = null;
+  await cmd(`sel ${name}`, true);
+  $('#curTitle').textContent = `当前模型：${labels[name] || name}`;
+  if (fresh) { $('#rot').value = 0; $('#rotV').textContent = '0°'; $('#scale').value = scale; $('#scaleV').textContent = `${(+scale).toFixed(2)}×`; }
+  await refreshModels();
+  loadAnims();
+}
+
+async function loadAnims() {
+  try {
+    const { anims } = await call('/api/anims');
+    $('#anims').innerHTML = anims.map(a => {
+      const p = (a.match(/^[a-z]+/) || [''])[0];  // 字母前缀，如 gj01 → gj、ddad01 → ddad
+      return `<button class="anim" data-a="${a}">${a}<small>${ANIM_HINT[p] || '&nbsp;'}</small></button>`;
+    }).join('') || '<span class="empty">这个模型没有动作</span>';
+  } catch (e) { $('#anims').innerHTML = `<span class="empty">${esc(e.message)}</span>`; }
+}
+
+$('#anims').onclick = async e => {
+  const b = e.target.closest('.anim'); if (!b) return;
+  const loop = $('#loop').checked ? 1 : 0, sp = $('#speed').value;
+  await cmd(`anim ${b.dataset.a} ${loop} ${sp}`, true);
+  document.querySelectorAll('.anim').forEach(x => x.classList.toggle('playing', x === b && loop));
+  playing = b.dataset.a;
+};
+
+/* ---------- 控制 ---------- */
+let rotTimer, scaleTimer;
+$('#rot').oninput = e => {
+  $('#rotV').textContent = `${e.target.value}°`;
+  clearTimeout(rotTimer); rotTimer = setTimeout(() => cmd(`rot ${e.target.value}`, true), 60);
+};
+$('#scale').oninput = e => {
+  $('#scaleV').textContent = `${(+e.target.value).toFixed(2)}×`;
+  clearTimeout(scaleTimer); scaleTimer = setTimeout(() => cmd(`scale ${e.target.value}`, true), 60);
+};
+$('#speed').oninput = e => { $('#speedV').textContent = `${(+e.target.value).toFixed(1)}×`; };
+$('#bEquip').onclick = async () => {
+  const v = $('#equipIn').value.trim().replace(/\s+/g, '');
+  if (v) { await cmd(`equip ${v}`); }
+};
+$('#equipIn').onkeydown = e => { if (e.key === 'Enter') $('#bEquip').click(); };
+$('#bHere').onclick = () => cmd('here');
+$('#bUnequip').onclick = () => cmd('unequip');
+$('#bStop').onclick = async () => { await cmd('stop', true); document.querySelectorAll('.anim').forEach(x => x.classList.remove('playing')); };
+$('#bDel').onclick = async () => {
+  await cmd('del', true); delete labels[cur]; cur = null;
+  $('#curTitle').textContent = '当前模型'; $('#anims').innerHTML = '<span class="empty">选中一个模型后，这里会列出它的全部动作</span>';
+  refreshModels();
+};
+$('#bClear').onclick = async () => {
+  await cmd('clear', true); cur = null;
+  $('#curTitle').textContent = '当前模型'; $('#anims').innerHTML = '<span class="empty">选中一个模型后，这里会列出它的全部动作</span>';
+  refreshModels();
+};
+$('#bPause').onclick = () => cmd('pause');
+$('#bFront').onclick = async () => { try { log((await call('/api/front')).text); } catch (e) { log(e.message, 'e'); } };
+$('#bResume').onclick = () => cmd('resume');
+
+loadRows();
+loadMaps();
+poll();
+log('界面已打开');
+</script>
+</body>
+</html>
