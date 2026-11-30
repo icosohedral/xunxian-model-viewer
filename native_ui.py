@@ -9,8 +9,8 @@
 
     .venv/bin/python native_ui.py build      # 只生成到 build/native_ui/，不碰客户端
     .venv/bin/python native_ui.py loose      # 以散文件写到客户端目录 gui/ 下（测试客户端是否优先读散文件）
-    .venv/bin/python native_ui.py install    # 写进 resource.dpk（先备份为 resource.dpk.bak.xxviewer）
-    .venv/bin/python native_ui.py restore    # 用备份还原 resource.dpk
+    .venv/bin/python native_ui.py install    # 写进 resource.dpk（原版备份在 backup/resource.dpk.bak）
+    .venv/bin/python native_ui.py restore    # 用 backup/resource.dpk.bak 还原 resource.dpk（备份保留）
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from xxviewer import DEFAULT_CLIENT, load_cha_pic, load_maps  # noqa: E402
 
 CLIENT = Path(os.environ.get("XXVIEWER_CLIENT", DEFAULT_CLIENT))
 RESOURCE = CLIENT / "resource.dpk"
-BACKUP = CLIENT / "resource.dpk.bak.xxviewer"
+BACKUP = CLIENT / "backup" / "resource.dpk.bak"  # 原版 resource.dpk，安装和还原都靠它
 BUILD = HERE / "build" / "native_ui"
 NROWS = 12
 MARK = "XXV_Poll"
@@ -307,6 +307,7 @@ def install() -> None:
     files = build(source)
     if not BACKUP.exists():
         # APFS 上 cp -c 是写时复制，不占额外空间、瞬间完成
+        BACKUP.parent.mkdir(exist_ok=True)
         subprocess.run(["cp", "-c", str(RESOURCE), str(BACKUP)], check=True)
         print("已备份", BACKUP)
     work = BUILD / "dpk"
@@ -354,7 +355,10 @@ def main() -> None:
             raise SystemExit("先退出游戏再还原")
         if not BACKUP.exists():
             raise SystemExit("没有备份，resource.dpk 没被改过")
-        os.replace(BACKUP, RESOURCE)
+        # 复制而不是移走，backup 里的原版一直留着
+        tmp = RESOURCE.with_name("resource.dpk.restoring")
+        subprocess.run(["cp", "-c", str(BACKUP), str(tmp)], check=True)
+        os.replace(tmp, RESOURCE)
         print("已还原", RESOURCE)
     else:
         raise SystemExit(__doc__)

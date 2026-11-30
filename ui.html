@@ -4,185 +4,267 @@
 <meta charset="utf-8">
 <title>寻仙模型查看器</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f6f4">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
+  /* 排版照 xunxian-modules-test（寻仙游乐园）：浅灰绿底、白色圆角卡片、玉绿点缀 */
   :root {
-    --bg: #15130f; --panel: #1f1c17; --panel2: #29251e; --line: #3a342a;
-    --text: #ece4d4; --dim: #a39a88; --gold: #d9a441; --gold2: #f0c46a;
-    --jade: #5fb59a; --red: #d0644f; --radius: 10px;
+    --bg: #f3f6f4; --panel: #fff; --soft: #f8faf9; --hover: #f3f8f5;
+    --jade: #438f7b; --jade-deep: #2d6754; --jade-dim: #55786c;
+    --text: #263c35; --muted: #71817a; --line: rgba(50, 79, 69, .14); --edge: #dce6e2;
+    --red: #a24f41;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
-    background: radial-gradient(1200px 600px at 80% -10%, #2a2216 0%, var(--bg) 60%);
-    color: var(--text); font: 14px/1.5 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
-    display: grid; grid-template-rows: auto 1fr auto; height: 100vh; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font: 13px/1.5 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; overflow: hidden;
   }
   button, input, select { font: inherit; color: inherit; }
   button {
-    background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
-    padding: 6px 12px; cursor: pointer; transition: border-color .15s, background .15s;
+    min-height: 32px; padding: 0 12px; border: 1px solid rgba(71, 121, 102, .24); border-radius: 8px;
+    background: #f7faf8; color: #426557; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s;
   }
-  button:hover:not(:disabled) { border-color: var(--gold); }
-  button:disabled { opacity: .4; cursor: default; }
-  button.primary { background: linear-gradient(#e0ad4c, #b98426); color: #1b1408; border-color: #e7b85a; font-weight: 600; }
-  button.danger:hover:not(:disabled) { border-color: var(--red); color: #ffb3a5; }
-  input[type=text], input[type=search], select {
-    background: #120f0b; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; outline: none;
+  button:hover:not(:disabled) { background: #edf6f2; border-color: rgba(71, 121, 102, .42); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+  button:disabled { opacity: .42; cursor: not-allowed; }
+  button.primary { color: #fff; border-color: #367765; background: var(--jade); font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: #347761; border-color: #265747; }
+  button.danger { color: #9a4a40; border-color: #e2c5c0; background: #fff; }
+  button.danger:hover:not(:disabled) { background: #fbece9; border-color: #d3988e; }
+  input[type=search], select {
+    height: 38px; padding: 0 11px; border: 1px solid var(--edge); border-radius: 8px;
+    background: var(--soft); color: var(--text); outline: none;
   }
-  input:focus, select:focus { border-color: var(--gold); }
-
-  header {
-    display: flex; align-items: center; gap: 14px; padding: 12px 18px;
-    border-bottom: 1px solid var(--line); background: rgba(20,17,13,.85);
+  input[type=search]:focus, select:focus { border-color: rgba(71, 121, 102, .55); }
+  select {
+    padding-right: 28px; cursor: pointer; appearance: none; -webkit-appearance: none; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23477966' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 11px center; background-size: 10px 6px;
   }
-  header h1 { margin: 0; font-size: 18px; letter-spacing: 2px; color: var(--gold2); font-weight: 600; }
-  header .spacer { flex: 1; }
-  header .tip { color: var(--dim); font-size: 12px; }
-  @media (max-width: 1200px) { header .tip { display: none; } }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px;
-          background: var(--panel2); border: 1px solid var(--line); font-size: 12px; color: var(--dim); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #5b5346; }
-  .on .dot { background: var(--jade); box-shadow: 0 0 6px var(--jade); }
-  .on { color: var(--text); }
+  select:disabled { opacity: .5; cursor: not-allowed; }
+  input[type=range] { width: 100%; accent-color: var(--jade); }
 
-  main { display: grid; grid-template-columns: minmax(340px, 38%) 1fr; gap: 14px; padding: 14px 18px; min-height: 0; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; min-height: 0; }
-  .card h2 { margin: 0; padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--dim);
-             letter-spacing: 1px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
-  .card h2 .grow { flex: 1; }
-  .body { padding: 12px 14px; }
+  .card { background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; box-shadow: 0 4px 20px rgba(40, 76, 63, .045); }
 
-  /* 左栏 */
-  .search { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-  .search input[type=search] { width: 100%; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { padding: 2px 10px; font-size: 12px; border-radius: 99px; }
-  .chip.active { background: #3b2f18; border-color: var(--gold); color: var(--gold2); }
-  .opts { display: flex; gap: 14px; align-items: center; color: var(--dim); font-size: 12px; }
-  .list { overflow-y: auto; flex: 1; }
-  .row { display: grid; grid-template-columns: 58px 1fr auto; gap: 8px; align-items: center;
-         padding: 7px 14px; border-bottom: 1px solid #26221b; cursor: pointer; }
-  .row:hover { background: #2a251c; }
-  .row .id { color: var(--dim); font-variant-numeric: tabular-nums; font-size: 12px; }
-  .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row .tag { font-size: 11px; color: var(--dim); }
-  .row .go { opacity: 0; color: var(--gold2); font-size: 12px; }
-  .row:hover .go { opacity: 1; }
-  .more { padding: 10px; text-align: center; color: var(--dim); font-size: 12px; }
+  /* 顶栏 */
+  header { display: flex; align-items: center; gap: 14px; height: 62px; margin: 7px 7px 0; padding: 0 20px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 34px; height: 34px; }
+  .brand h1 { margin: 0; color: #2c463e; font: 700 21px/1.25 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap; }
+  /* 游戏已连接时按钮前面亮绿点 */
+  .dot { display: none; width: 7px; height: 7px; border-radius: 50%; background: var(--jade); box-shadow: 0 0 8px rgba(71, 121, 102, .55); }
+  #bFront { display: inline-flex; align-items: center; gap: 7px; }
+  #bFront.on .dot { display: inline-block; }
+  #bFront { margin-left: auto; }
 
-  /* 右栏 */
-  .right { display: grid; grid-template-rows: auto auto auto 1fr; gap: 14px; min-height: 0; }
-  .mapbar { display: flex; gap: 8px; align-items: center; }
-  .mapbar input { width: 130px; }
-  .mapbar select { flex: 1; min-width: 0; }
-  .campad { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; color: var(--dim); font-size: 12px; }
-  .campad button { padding: 4px 9px; min-width: 34px; }
-  .campad .sep { width: 10px; }
-  #mapNow { color: var(--gold2); font-weight: normal; font-size: 12px; letter-spacing: 0; }
+  /* 通知：铃铛按钮 + 历史面板 */
+  #bBell { position: relative; display: grid; place-items: center; width: 34px; padding: 0; }
+  #bBell svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  /* 有未读通知时右上角一个红点 */
+  #bBell .badge { position: absolute; top: -3px; right: -3px; display: none; width: 9px; height: 9px; border-radius: 50%;
+                  background: #d9534f; box-shadow: 0 0 0 2px #fff; }
+  #bBell.has .badge { display: block; }
+  #bBell[aria-expanded="true"] { background: #e7f4ee; border-color: var(--jade); }
+  /* 说话框：从铃铛下面冒出来，小三角指着铃铛；列表最多露出 5 条，其余往下滚 */
+  .notes { position: fixed; z-index: 4; top: 80px; right: 7px; display: none; flex-direction: column; width: min(360px, calc(100vw - 14px));
+           border-radius: 14px; box-shadow: 0 12px 32px rgba(35, 61, 52, .16); transform-origin: var(--tail-x, 90%) 0; }
+  .notes.show { display: flex; animation: pop .16s cubic-bezier(.2, .75, .2, 1); }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+  /* 方案 B：浅灰绿底的框，每条消息一张小白卡，靠卡片之间的空隙分开 */
+  .notes { background: #f3f6f4; border-color: var(--edge); }
+  /* 小三角：底下一层描边色，上面一层框的底色，往下多盖 1px 遮住框的上边线 */
+  .tail { position: absolute; bottom: 100%; right: var(--tail-r, 30px); width: 20px; height: 11px; }
+  .tail::before, .tail::after { content: ''; position: absolute; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .tail::before { inset: 0; background: var(--edge); }
+  .tail::after { left: 1.5px; right: 1.5px; top: 1.6px; bottom: -1px; background: #f3f6f4; }
+  .notes-list { display: grid; gap: 6px; align-content: start; overflow-y: auto; padding: 8px; overscroll-behavior: contain;
+                scrollbar-width: thin; scrollbar-color: #a9c1b7 transparent; }
+  /* 每条：类型圆点 | 消息（中文名 + 浅灰目录名） | 右边淡淡的时间 */
+  .note { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: baseline; gap: 10px;
+          padding: 9px 11px; border: 1px solid transparent; border-radius: 9px; background: #fff; font-size: 12px; line-height: 1.5;
+          box-shadow: 0 1px 2px rgba(40, 76, 63, .05); transition: border-color .15s; }
+  .note:hover { border-color: var(--edge); }
+  .note i { width: 7px; height: 7px; border-radius: 50%; background: #b9c6c0; transform: translateY(-1px); }
+  .note.ok i { background: var(--jade); box-shadow: 0 0 6px rgba(67, 143, 123, .45); }
+  .note.e i { background: #d9534f; box-shadow: 0 0 6px rgba(217, 83, 79, .4); }
+  .note span { color: #3d544b; overflow-wrap: break-word; }
+  .note.e span { color: var(--red); }
+  .note small { display: inline-block; margin-left: 2px; color: #9aa9a2; font: 10px ui-monospace, monospace; word-break: break-all; }
+  .note time { color: #a5b2ac; font: 10px ui-monospace, monospace; white-space: nowrap; }
+  .notes-empty { padding: 26px 0; color: var(--muted); font-size: 12px; text-align: center; }
+
+  /* 三栏：角色表 | 地图和场景里的模型 | 选中模型的设置和动画 */
+  main { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(300px, 380px);
+         grid-template-areas: "cat scene insp"; gap: 7px; padding: 7px; min-height: 0; }
+  .catalogue, .scene, .inspector { min-width: 0; min-height: 0; padding: 20px 18px; display: flex; flex-direction: column; overflow-y: auto; }
+  .catalogue { grid-area: cat; overflow: hidden; }
+  .scene { grid-area: scene; }
+  .inspector { grid-area: insp; overflow: hidden; }
+  .inspector .hint { margin: auto; color: var(--muted); font-size: 12px; text-align: center; }
+  .inspector.none > .section { display: none; }
+  .inspector:not(.none) > .hint { display: none; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px;
+                  color: var(--jade-dim); font-size: 11px; letter-spacing: .12em; }
+  .section-head .index { color: #73877d; font: 10px ui-monospace, monospace; letter-spacing: .05em; }
+  .section-head button { min-height: 26px; padding: 0 9px; font-size: 11px; letter-spacing: 0; }
+  .section { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .scene .section:last-child { border-bottom: 0; }
+  .section.grow { flex: 1; min-height: 160px; display: flex; flex-direction: column; border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+
+  /* 角色表 */
+  #q { width: 100%; height: 40px; margin-bottom: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+  .chip { min-height: 26px; padding: 0 10px; border-radius: 99px; font-size: 11px; border-color: var(--edge); background: #fff; color: var(--muted); }
+  .chip.active { color: var(--jade-deep); border-color: #a8cfc0; background: #eff8f4; font-weight: 600; }
+  .list { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 2px; padding-right: 4px;
+          scrollbar-width: thin; scrollbar-color: #a9c1b7 transparent; }
+  .row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px;
+         min-height: 38px; padding: 6px 9px; border: 1px solid transparent; border-radius: 8px; color: var(--muted); cursor: pointer; transition: .16s ease; }
+  .row:hover { color: var(--text); background: rgba(71, 121, 102, .08); }
+  .row .nm { order: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .row .id { order: 1; color: #8a9a92; font: 10px ui-monospace, monospace; }
+  .more { padding: 10px; text-align: center; }
+
+  /* 地图 */
+  .mapbar { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 7px; align-items: center; }
+  .mapbar input { min-width: 0; width: 100%; }
+  #mapNow { color: var(--jade-deep); font-size: 11px; letter-spacing: 0; }
+  .mapbar select { min-width: 0; width: 100%; }
+
+  /* 场景里的模型 */
   .models { display: flex; flex-wrap: wrap; gap: 8px; }
-  .model { padding: 6px 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); cursor: pointer; max-width: 260px; }
-  .model.cur { border-color: var(--gold); background: #33291a; }
-  .model b { display: block; font-size: 13px; }
-  .model small { color: var(--dim); font-size: 11px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .empty { color: var(--dim); font-size: 13px; }
+  .model { position: relative; display: flex; align-items: center; min-height: 34px; padding: 6px 12px; border: 1px solid var(--line);
+           border-radius: 8px; background: rgba(71, 121, 102, .04); color: #52675e; font-size: 12px; cursor: pointer; max-width: 240px; }
+  .model:hover { background: rgba(71, 121, 102, .09); }
+  .model.cur { color: var(--text); border-color: var(--jade); background: rgba(67, 143, 123, .12); }
+  .model b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .model em, .curname em { flex: none; margin-left: 6px; color: #8a9a92; font: normal 11px ui-monospace, monospace; }
+  .model.cur em { color: var(--jade); }
+  .curname em { font-size: 13px; }
+  .model .x { position: absolute; top: -8px; right: -8px; display: none; place-items: center; width: 18px; height: 18px; min-height: 0; padding: 0;
+              border: 1px solid #e2c5c0; border-radius: 50%; background: #fff; color: #9a4a40; font-size: 12px; line-height: 1;
+              box-shadow: 0 2px 6px rgba(40, 76, 63, .12); }
+  .model:hover .x { display: grid; }
+  .model .x:hover { background: var(--red); border-color: var(--red); color: #fff; }
+  .empty { color: var(--muted); font-size: 12px; }
 
-  .ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; }
-  .field label { display: flex; justify-content: space-between; color: var(--dim); font-size: 12px; margin-bottom: 4px; }
-  .field label b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
-  input[type=range] { width: 100%; accent-color: var(--gold); }
-  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-  .equip { display: flex; gap: 8px; }
-  .equip input { flex: 1; }
+  /* 当前模型 */
+  .curname { margin: -4px 0 16px; color: #2c463e; font-size: 17px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .field label { display: flex; justify-content: space-between; color: #52675e; font-size: 11px; margin-bottom: 4px; }
+  .field label b { color: var(--jade-deep); font: 600 11px ui-monospace, monospace; }
 
-  .anims { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; overflow-y: auto; align-content: start; }
-  .anim { padding: 8px 6px; text-align: center; }
-  .anim small { display: block; color: var(--dim); font-size: 11px; }
-  .anim.playing { border-color: var(--jade); background: #1d2c26; }
-  .animopts { display: flex; gap: 14px; align-items: center; color: var(--dim); font-size: 12px; font-weight: normal; letter-spacing: 0; }
-  .animopts input[type=range] { width: 110px; }
+  /* 动画 */
+  /* 动画区：样式照 5173 动画演示页 */
+  .anim-head span:last-child { color: #63776e; font: 9px ui-monospace, monospace; letter-spacing: 0; }
+  .anim-filter { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0 8px; }
+  .anim-filter #animSummary { min-width: 0; color: #718279; font: 9px ui-monospace, monospace; white-space: nowrap; }
+  .anim-filter button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 30px; padding: 0 10px; border-radius: 8px;
+                        color: #426557; border: 1px solid rgba(71, 121, 102, .24); background: rgba(71, 121, 102, .067); font: 9px ui-monospace, monospace; white-space: nowrap; }
+  .anim-filter button:disabled { color: var(--muted); background: transparent; }
+  .anim-filter .dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #d5aa47; }
+  .anim-filter button[data-mode=all] .dot { background: #5a9fc5; }
+  .anim-picker { display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 6px; }
+  .anim-select-wrap { position: relative; min-width: 0; }
+  .anim-select-wrap::after { content: ""; position: absolute; top: 12px; right: 13px; width: 6px; height: 6px; border-right: 1.5px solid var(--jade); border-bottom: 1.5px solid var(--jade); transform: rotate(45deg); pointer-events: none; }
+  .anim-step { display: grid; place-items: center; min-height: 38px; padding: 0; border-radius: 8px; color: var(--jade); border: 1px solid var(--line); background: rgba(71, 121, 102, .055); }
+  .anim-step:hover:not(:disabled) { border-color: rgba(71, 121, 102, .42); background: rgba(71, 121, 102, .11); }
+  .anim-step svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #animSel { width: 100%; height: 38px; padding: 0 34px 0 11px; background-image: none; font-size: 12px; }
+  .anim-transport { display: grid; grid-template-columns: 26px 40px minmax(0, 1fr) 34px; align-items: center; gap: 6px; margin-top: 9px; }
+  .anim-transport button { height: 26px; min-height: 0; padding: 0; border-radius: 8px; color: #426557; border: 1px solid rgba(71, 121, 102, .24); background: #f7faf8; font-size: 9px; letter-spacing: 0; }
+  .anim-transport button:hover:not(:disabled) { background: #edf6f2; }
+  .anim-transport button.on { color: var(--jade-deep); border-color: var(--jade); background: #eff7f4; }
+  #animSpeed { font: 600 9px ui-monospace, monospace; }
+  #animPlay { display: grid; place-items: center; }
+  #animPlay svg { width: 14px; height: 14px; fill: currentColor; }
+  #animPlay .i-pause { display: none; }
+  #animPlay[data-state=pause] .i-play { display: none; }
+  #animPlay[data-state=pause] .i-pause { display: block; }
+  #animProg { width: 100%; min-width: 0; height: 18px; margin: 0; cursor: pointer; }
 
-  footer { border-top: 1px solid var(--line); background: #110f0c; height: 120px; overflow-y: auto;
-           font: 12px/1.5 ui-monospace, Menlo, monospace; padding: 6px 18px; color: var(--dim); }
-  footer .e { color: #ff9c8a; } footer .k { color: var(--gold2); }
-
-  .overlay { position: fixed; inset: 0; background: rgba(10,8,6,.82); display: none; place-items: center; z-index: 5; }
-  .overlay.show { display: grid; }
-  .overlay .box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px 32px; width: 440px; text-align: center; }
-  .overlay h3 { margin: 0 0 6px; color: var(--gold2); font-weight: 600; letter-spacing: 2px; }
-  .overlay p { color: var(--dim); margin: 6px 0 18px; }
-  .overlay .launch { display: flex; gap: 8px; justify-content: center; }
-  .spin { width: 22px; height: 22px; border: 3px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: s 1s linear infinite; margin: 8px auto; }
+  /* 启动遮罩 */
+  .overlay { position: fixed; inset: 0; z-index: 5; display: none; place-items: center; padding: 16px; background: rgba(33, 44, 39, .3); backdrop-filter: blur(8px); }
+  .overlay.show { display: grid; animation: fade .2s ease-out; }
+  .overlay .box { display: flex; flex-direction: column; align-items: center; width: min(360px, 100%); padding: 34px 30px 30px; text-align: center;
+                  border-radius: 16px; box-shadow: 0 24px 60px rgba(35, 61, 52, .24); animation: rise .28s cubic-bezier(.2, .75, .2, 1); }
+  .overlay .logo { width: 56px; height: 56px; margin-bottom: 14px; }
+  .overlay h3 { margin: 0; color: #2c463e; font-size: 20px; font-weight: 700; letter-spacing: .01em; }
+  .overlay p { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+  .overlay button { min-width: 180px; min-height: 40px; margin-top: 22px; border-radius: 10px; }
+  .overlay button.primary { box-shadow: 0 4px 12px rgba(71, 121, 102, .28); }
+  .overlay button + button { margin-top: 10px; }
+  .spin { width: 28px; height: 28px; margin: 6px auto 0; border: 3px solid #dce6e2; border-top-color: var(--jade); border-radius: 50%; animation: s 1s linear infinite; }
+  .overlay button.primary:disabled { opacity: .72; cursor: default; box-shadow: none; }
+  .overlay button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .overlay button .spin.sm { width: 14px; height: 14px; border-color: rgba(255, 255, 255, .38); border-top-color: #fff; }
+  .spin.sm { display: inline-block; flex: none; width: 16px; height: 16px; margin: 0; border-width: 2.5px; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.97); } }
   @keyframes s { to { transform: rotate(360deg); } }
+
+  /* 窄一点：中间和右边上下叠；再窄：全部上下叠 */
+  @media (max-width: 1000px) {
+    main { grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+           grid-template-areas: "cat scene" "cat insp"; }
+  }
+  @media (max-width: 760px) {
+    main { display: flex; flex-direction: column; overflow-y: auto; }
+    main > .card { flex: none; }
+    .catalogue { height: 40vh; min-height: 220px; }
+    .scene { overflow: visible; }
+    .inspector { height: 75vh; min-height: 360px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>寻仙 · 模型查看器</h1>
-  <span class="pill" id="pGame"><span class="dot"></span>游戏未运行</span>
-  <span class="pill" id="pPlugin"><span class="dot"></span>插件未就绪</span>
-  <span class="spacer"></span>
-  <span class="tip">游戏窗口别被完全挡住（和本页并排放）。在游戏窗口里：右键拖动转视角，滚轮缩放，WASD 移动（Shift 加速），F 对准模型</span>
-  <button id="bFront" disabled title="把游戏窗口切到最前面">显示游戏窗口</button>
-  <button id="bUi" disabled title="显示 / 隐藏游戏自己的界面（登录框等）">游戏界面</button>
-  <button id="bPause" disabled title="只用于录像模式：暂停录像">暂停录像</button>
-  <button id="bResume" disabled title="只用于录像模式：录像只有几十秒，播完客户端会自动退出">继续录像</button>
+<header class="card">
+  <div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAACXBIWXMAAAsTAAALEwEAmpwYAAABNmlDQ1BQaG90b3Nob3AgSUNDIHByb2ZpbGUAAHjarY6xSsNQFEDPi6LiUCsEcXB4kygotupgxqQtRRCs1SHJ1qShSmkSXl7VfoSjWwcXd7/AyVFwUPwC/0Bx6uAQIYODCJ7p3MPlcsGo2HWnYZRhEGvVbjrS9Xw5+8QMUwDQCbPUbrUOAOIkjvjB5ysC4HnTrjsN/sZ8mCoNTIDtbpSFICpA/0KnGsQYMIN+qkHcAaY6addAPAClXu4vQCnI/Q0oKdfzQXwAZs/1fDDmADPIfQUwdXSpAWpJOlJnvVMtq5ZlSbubBJE8HmU6GmRyPw4TlSaqo6MukP8HwGK+2G46cq1qWXvr/DOu58vc3o8QgFh6LFpBOFTn3yqMnd/n4sZ4GQ5vYXpStN0ruNmAheuirVahvAX34y/Axk/96FpPYgAAACBjSFJNAAB6JQAAgIMAAPn/AACA6AAAUggAARVYAAA6lwAAF2/XWh+QAAAfrUlEQVR42uSbd5xc1Xn3v7dOb9u1RdqVtJKQhAqiiCaEBKbYpgRsXuIY4wTjCMPrGIzBsROH2I4dY2NMjHltHKf4JRDsAAFMEcWiSEIgQA1Ju2rb+87u7JQ7t52TP2Z21QUhTvK+n5zPZz67c2funPv8zvP8nnKeo0gp+Z889P/uB1AU5bgfARqglv9OftEvvwQgy69/95hceP3/4YUxgRAQLv81ysK6gAUUgCLglAGR/19qwHGeKQQkgBpgFbCi/H4YGANeB3YAI8B4GQzvw4Cg/FdygKIoFwO+lPKF45iABgSBamAhcNupi+IrV51dTzIZpqevwFjG4bU3B+npy28EHgaeLwORPQEI1cAa4IEyiFMmcEwAbr/99hMK4vs+hmEQDodZtWoVixcv5tFHH2Xt2rVUVlZiWRY1NTVcf/31zJ8/H4AVK1b8oDUUurVo22xPp58dGRn5UV9f3/OHADEpfCUwC/jm9++69uzPXncdkdgCpPTIjr9Lb9eLDA708vTLA/z0H9/Gdf0/BZ4ABoDs/mt1T41WIAoZgotWU3/HM986dcH8r13aOoenOzp44aWXFlRWVu6clFv9T1lqVQMp0PMDMNGBoiiJ6dXJW7941SV85fzFfH5m4yXO8PBziqJ87wjVjwIzgDuWLkiePW+WpLdnJwN9b9Hb/Rbtbdt54812fvvqXoJGgFXnLAD4ArC0bCLGzIc9BWDmQ/Y1p3133YY/u+rSr9172flcNL2C05IJ/uAP/uDGozjgSCb+8pe//B+TXzeRwiNzYBtS7QVYc+msahrrbbLbnuC0itl8b84c7uvouF1RlJD0vVvKJFdl6MqrK85IsX5zhj/8k8epTj1JRdJACAXblhRtyciYQ66wF00TXHvFrIaXXu97aGjEuhTIAHbzg0N/HFbVn3xjYQsfv/GTWG/+moH9vZyjJ/nGjh1fBL4O5P7TSDBgaDie4Ll3uzj9mi9pKnzHfmc376WHiRcgIPfRumQWfxZW+NHuzpsVTdeAe4G6QEDjvrtOJhCexnvtaXa2j7F77xiOUzJvBcmclgizZoSZOd1EC8xk07vPMDRiNQIB4M7GoP7tv5pfyUkNkuy6f2bo3S0Mj4TB8agtFNgPFwKP/64BCAERwDN1NSsk/o6+HN+488v+Xd/9/k03vLThJ2dGIqw5uY6WwBD4Yzi5MJ+tqCClaWuezGRCJUJTyNuVRKIOi+YYLJxTASKF7/s4rsS2bayCTT5vMzjgEIz7+D6U+ePL9YZx25drqqkNq9jpETq7hhge0Xl+ZIzfTHQy4nk/nhR+CoDly5d/aKlXrFiRANbMnj37aiFEhaqqE5lM5vHh4eEf3HzL/86NFhzuuP22B/767h/8bH0+f/P2dzu+cFYk2LoqFqcSAwW4PJEgL8T1L2Wz05CSYLiSSGoxhcxmrMxWHFfiOCX1tyxJvlB65QqSmpDEFwBcUKnrl91WU0NC0RjsBxeT13N5nhxNM+qJnwEPSCm3HGryipSSM8888zChzjnnnBMKLYRA0zTuvvvub6VSqa9dddVVpFIp2tvbMU2TdDpNR0cH4+Pj3zt75eo7io7PTVev4PKTw/D8z1G+umkNsObUcPjkq5NJqnWdjO/zt6OjdKoee3bcRip5La6dY2J0J74P6ZE2DrS/QC7vkytIoqkQzfMSzF1cxZJFaxkdzPAnNTW0BgIIKXkll+OJTIa8EPcAD/T9xcq9VZ9/EKNuNoqiHB4J/ntjASEE99577z3V1dVfuvLKK7nlllvYtWsXY2NjSCnxPI+mpiYsy/rKk//yqDj3vPO/OjI8SmbIxS/43Lu68oH7+uof2Lxr+23vFArfPy8a5bxolHOjUToL44z05kkkcgTDrQTDC0CBZP16qlv34gtBdV2QsVGXdzeO8ciDAiFgZTRKlabxRj7Pk5kMQyVVf6Djxrqd/tjAiSPBIwF4P0Duvffe36+rq/vSNddcw/XXX8/ChQvp6elB13XGx8fJ5XJIKWlsbCSdTt/52iu/faUmEXpu4wYXZbxI11gKpKBlzkn329nxH/+2v//O9fn8X5wViSCBgd5ucmM/RsgEqhnElwoFK016bIih/iLpEY/BfhvHETQ1VyAFBFWV+4aH6XbdXcCNPX9c97rjf8hQOBAIHAWIEAIhSsamadpNc+fOZd68eYTDYTZt2kRbWxuFQoFsNotlWfi+j6IoNDU1sWfPnjU793U/NzqRRw1GiQTjxAI+SFmvRuqqirat5XI53pISKWF0tMBATwe5gks+D3mrZPvFosS2JY4jcB2B74Fte0gp+M1ElqraWmqEOGloaOjGxv8z4I9+oW5j1j1xfHxMDdA07SgAFEVBURS++93vTo9Go2fHYjF27tzJ/v37yWQyWJbFxMQEtm3j+z6u66IoColEAl3XL9v13vaKM844I42iTKV1UsqWdDr91Xg8vrqlpQXLsti9exevbhqmdXqMfMGiUHCxCi7FosBxBJ4r8VzwfYEiNXZu30kub9HU3Dw5F5FI5NOdnZ2frrx/4JKOG+ue498LwObNm6f+d12XcDhMa2srNTU1AMuCwSCFQoHe3l5c18XzPBRFwXGcqdU/9HdDoRDZbHZJNBp9+dC5hoeHP1dRUbE6EAhgGAbV1dXous7f/aqNhtogc5srScXDpOJRUHwUxUfVBI7l0DNUoLN/guEJh1QqRTQanSK3iooKVFVl//79zzb/bGCBlHKne/eFGFVVHwyAbdu2Tf1fLBaJx+OEw2F0XQfwPc8jn89PEaKqliJqx3Gwbft4nOK4rjv12WuvvdbQ0NBwTTweR9d1GhsbaWpqYmBgYBIc1r3Vj+M4uK5LNGwipSRvuWiaRjAYJBqN0tKSwDCMKeEnzTQej9PQ0EBPT8/NwE3bBi1SW7ehV884GoDJm6Yu6gepIRKJALBr1y4eeeSRc4BrpZQUCoUpOz9U0MnVn+QMVVVJJBLYtv3aq6++eg9wz+zZs3uB2wHGxsaIRCIsWbyYVatXs23bNoaGBvF9j3g8jm3beJ6H53kApCp1FEVBVVVM08Q0TVRVnXqOQ8GvqqpifHx8jaIoWy49peVn+o5voBjBo9PhpUuXHnZxYmLisIqNEIIDBw78uWEYd9XU1LDIcZhpWTyZShEMBlFVFVVVp1bA933UYpGz83neSiZRYzEURWF4eJjBwUGEEPeYpnnrnDlzpjLLy6+4khnTm9ixfStr166lu6ePbDaLpmlTGjbJRZPPNQl2IpEgmUwSjUaPUnHLstizZ8+WWGX1UpEfQwqP2fMWsXXr1oMALFmy5LCbstnsYe/379//g3A4fGtLSwuO4/CjffuYE4swMXsG69oPsMfxKJYBmO77NEvJUt8nKiX/apo82NJCMFhC3rZtOjo60HWdlpaWw+bJ5/P09vaiaSpBU0dTQAif+qoEmqoSDZtM5Irkiw5ISTgYoOAIckVXTuQLiu8LGhsbp7T2kOcnn8+vnDl92isAkUTVlJm/byC0f//+70Sj0Vubm5unVvqpYJBbXY/qKy7k6uFRnEefBdtBjmWOW3+bnMM0TWbPnk1HRwf9/f3U1tYyaQpDgwNMq4wzd3o18UiAykSEaCiIpimoqoIQEkPXcD0P2/HJFGxGx/OkM3llZ5eNNAwOHDhAfX09yWRyav54PE4+n78GeOVIkz8mBxwi/M2BQODOpqamKftWVZW106bRNTrKld+8n3N8Hz0eA73kOjOaRlFRcIHnNI3HamrQNe2oOZqamjhw4ACapmGaJnZ+gnMXz2R+Sw2JaAQhBSFTJxYKoCig6SoqypRPn2Qezxf0DI9TnYywY/8AUobLWqRNaUI4HIZSBsiR8ipSShYuXHjYwxWLRfbt2zddVdXOmTNnous6QojDbFAIged5OI5Ds2XRbNsYwFAgwFAgwIhhoB9CUscajuOwd+9eqpNRzlwwHdPUaesapmtogljI4NR5DXz87JMwdL2UCpdjCAn4vmT99gM8/MJWfCFoaahi6exp9I9kWP9eD0KIw0ysvb0dKWVg5vRpjhGKs3v37uNrQJlxb62qqsIwDIQQ6LpOPB4nGAwyMjLC8PDwFEH1xGJ0l/3woeQ5GVAdT8N0XadxWi21cZ1EJEhVPExjVZy1m/fS0Z/mt2/vo3twnOsvPY3KRAhdVVDKYD752k5e2bIfTVO4/NyFLJxZh+P5zKhLgaKwfkcXmUyGeDw+NZfrutOLnr9XP8Tkj8kBnZ2dDbqufzGVSh0sHioK4XCYadOmIaXEdV0SiQSTMcGkeRiGMRVAHZp1HW8kEnE6+3tZcXIzlfEgoZDJzVedxVu7umnvGkZTFcZzFpGQQSRgoCkKY1mL/tEJTppRw+rTZjO9NgVSIoGxCYszT5rO3u5RRnPZKc9Q1sJoPGDgfQAOWJNMJg8jLyEEruvgeR4zpk/n7LPO4ozly1FVla1bt9LX18fExASapuG5Lrl8ns6uLgrlgOl4wwGEYiCkIGgahIMmiWiQj5zWynlLZ5ItFDE0DcMwSKUq0XQIhUN87rLl6FqJGIWUKKqKqkA8EsCJB7n2vAX8/Nl3kEKUdk/KcqyYUcuLXeMn1gDg07FY7LDrnucxMZEjEskwb95JzJ13Eq2traiqSqqikra2Ng50dODYNun0GNlcHuH7SCnJjI8hfZ9gOEwoHObI6XQzQMFyUcoGrioljTM1lWg4gBCSUDBAJBolGDTKblrBdVyE8Ev8VCbGgKFRnYrhez6VsSDZYhHTNCdlsVpr4qztSB9fA/bt2zffNM3pqqoedl0IQT6fZzyToX+gn75n+ti4ccNUGDo2nmEsncZ2HHL5PLmJCSwrT3o0zcpT5xIMBOjqH+G9PZ0EI7FJZi5Fm6Eglu3i+QLPFwgpMTQViYIuVTRdI2DoaLqKYZhomlHiF0MipIbrOFPPqigqRkAnEgkRjwYYTTvouj7Ja11Z3zvaDR6hAcsOQewwDvB9j3Q6jZSS7EQWwyiFzJ7r4nqH/3CxWEQVDheeuZB4NES+aDOjoYpZTbW8sGEr+ZxPJBpFSpCKyjt7+pjfXIPr+bieQFUUhJSl2ENTUBUVTdVQFAVdU9E0Ddf1KDoejuPiez6vb+vg3fY+2jqHOHPhdKqTUfYOD+M4DlLKvV/46BnWaNF93zhg9qTbm9wEOTQ9dh2HocHBo8xGARRVwbIswqbGGfOnE4+GqUzFaGmoIRkLcaB3mD0dg1x87lKeevlNLEvDNEu1h56RLM9v3ksqFmLGtBRnLpyBlKBpB13fZEqOMslJLnaxyNo323n05W0Uig7RoMlHz5rHRafP4xdPb0IIH8dxALY7vuSDBELVh6r/ZC5wol1W13UIaJCKhzmldSZ1VUlOXzSbmop4yXsETYKmwYz6ambUVfH6lnbOXXYSazfuoKKysqRRRZfOoQw9wxleemcfz25s4zOXLmNuU3Up+FFVVLXsZhWNfNHBKTrc/y8b2LSzCyElc6dX85mLlzEtGUV4HuGAMaWNQMuDz715F/BAXV3dwPuWxKa2jlQFBVlaYQUcp5T/u2W1L9o2FyxfzLSaFC0NNSxsbaKmIo5WVtNQwMA09HII6xMKmozlCuxSVTS1nDwJgaaqfP68xeRth/XtvWw+0McPH3mVL33yXGY1VaMZ+sGMD4WCK3l63XZ27x9g4fQaLjttDitbG/AdD8+X5BQV4ZeyUdu2WXPF8iVjueKSR17cUi2EuOlEGpD2/RKzZjIZfM9h/qxGptVUUBmPkopHUTUFU9eZNb2WUxfOIhQMIISgUHTQVAUpS8DFoyG6+0d4ZfMuNFXhUx89l2QszGkLZ9E7MEYyGsV2XXwhMDSV8ZxNa02cJSsXoZy/iG3D4/QOjlNbmaCqRpsCQFVVIuEwZy1o5qwZNSR0g1jIxMrbBDSNiKoiPA+9nLsIITh7UTPhoMme7pE1b7f1/Ab4zfE0oMvzvKnU9o+v+QjN9dWoikpNZYLqyji5QpGX39jOD/7+KQKGwVduuJxzTpmHoWtICUIKxiZy/OX9v2LD1jb+4guf5PJVp01pVyRkMrOpmopklN6RLJ7vEzV1BrIWzdUxsq5HwfOIBAxCkQCJaJhIwMBxXQzDIBkLo2mQH4ySKxTxFbCFQNdKsYCqKIzkiziePwXY6IRFOGgyd3o1b7f1nHkYAEdowEan7FaEEMTCIWzXY8WpJ1GZjOELgeN4XHf5Sj558Vn868tvcd0df8N9X/9Dfu+CM0pprWXzmTvvZ1pVkhf/9s+pTMYOC5Hzlk3RcQmFTITwcR2HmohJ3vbIui6V4QCqpqCpCnkhyBWKjI5lSMQl6bEMVtFB1xUM4WPoKoamkgqZxM3SRouQ0J/N4/il/EVVVdITBZpqEuQsGyB9TBMYGhpqAK6WUo56nlepqgrpTI7F82ZQkYiiqSqhgIkISoQoac3Nn7qY6fVVzG6qO5jXW0Uqk1H+9ts3EQkFjiLOoKkTMk0810OUw+qsrTA0kUfKagq+R0M0jKGp5ISgw7II5nSE72EVndLLcan1FWZXxAnpeilPADwhsX3BRNEhazmI8rbReNbCcX1e3XoA4J+OIsHh4eEr66qTj3364yv4x6fW4wlBMBCgd2iUWCSEoii0d/YznM6QjEc4dcGsKYEmV35y1FQkeOy+gz0Gu/b38vaOfbiej+f5BIImkVCQXMFBU1U816OmpZ7Bgk37QJqaaD0Fz6cuZOI4Lns7BrBdl+b6KlzXZTyTpT+dw4hGiSciBDSJqkxmnBIpBbYvGM/ZU4tbsF3uf2wD41nrnlgsNnAsDVhz71c/y3mnzufZ9TsYSk9gmDqj4zkc1+PxF9/E9Xw2bmnj+fWlctKpC2bymStWTtn3kWPjlnbuvOch2jv6APjI2YsJh4JUJWPMn92IooKCQiwSZtmCWcyf3cTjz6xj6YxqQqaOqWvg+dRWJdi9r59Nb7cBUJmK09hYQ1H4WGUtkpiEdA0hJbaQTBRsbPdgcPb0+t30j2Z+/KNrV932p09uOriVDzA6OhoKBowLzzllXslvOi6qqqBrGsNjE1QmY1x0zmI+cdGZ9A6mcV2vFIXZLj//1Uv8+X2PHCX8T//5Bf7qp4+xaO7BKuz6d9s4ef5MZrXUEzANDKMkpJCSrv5hXF/QOK2SkXyRqKHjej7C1AkEAwxkbXYO5dncNc7mAyNs3TdAJBIkGjAYtx0GchaOL7B9n7zjIfzJcFoSStYy5mgP3/f7q285MkNVp7pexMGLQiqlmFvXyBdsQiETUFAU2H2gd+p706dV8dQDd3L6olZe3HiwlL6no3/qs0MBEL7PsuY6zpw3g1yhiK6W4nsP6BuZoGDZ5C0XQ1WxXI/dIxn+Zu3b3PmztWzpyuEHKghX1JMRYda3jXLD/b/hF6+/h6GqjNk2g3mL8aLDWNGmWK4iCyFINM0jWjtju+372GUXfxgAiUTCcV3vuVff2lmyC8PANM1SEcH3S6UoCZqicPtnLyMSCtBQW8ENn1gNwMdWLuP8MxZOBcWtzdO4ZEWp0vyJjyyfAuH3LjiDM06ZR3NDNX55tRStXENQNApFm7d3dVAVDdFXKPLoln1s6cqyaNEiksnk1NabruvU19ezePFinmkb5KE3dhE1DXrzBbqzBXpzFqqm4vo+oJCaMR89EMplHZes4x6mAYdywAN33vPQxc8/+HUUyjG3LCE1NpGnIhxAd1XWXLWKT122gngkdPh2mnqQhA4dyXiE5x/8Ovg+uD7YLiYKIV1FU0AqGgHTRNdUnl73NhcsnIGlKWztHmFrT466ujr6+voQxQlOnjUNgAN9g/T3C5qbm2lubmbd/k4w9nLBomZGigVszydf5gYjmsIIRlE1Y2e6mD92LiClJBqNPtnVP/Lta2774dc8Xy1VWBSJkJDt7KcmFkIxddA0EqqKDAagKgHhUClGPt5wPZShNDKbLwWxUuJ6HnHbxtRUhAK6pjE2kSUVCdDSUsuegTFe2tpNVV0j3d3dLG1OcvX5Z1IRP5hC//0zm3np3TZmzZpFY2Mjv3lnN7NmVJMKB7A9C1UrZZOJhjmAQtOyj7yd6370qM0T9dBdnHA4/PVtbZ1fsawivi9K1RYhcAtWabWEQPgeilNE5osoPcNQKLKr7QAFq3iweOILOrv7QQiUrn7I5vFsCyc3gSzkyOcLIErFElmu6KihBEJR2dOT5umNbYTiKSYmJqgISa67ZNlhwgNcf+mpXHL6TDo6OhBCUFc3jeffbEdTFTxPoJXdYkXLYoxQdKzlrCssVVFRFfVoEzj0QigUujsWj3/L0DTTLhaIBM1ybU8ApZs9x8HXQVdM1JFxptVV8Q//9CQ9fUMlL2I7fPXWP4TxLNJx8YoFfNdB+D4eAscDUzcmM6/SgwSiZPPDbGrrI2NLYoZJV9c+Pv/xZQTNY7cy/f6FSxkez9OTzZNMJGhvH6TgQ2VFjFd3dFF0XLRgBCMcGwU8TTm6/+GY2WBFRYVihKKM9HUyNj6GqkDB8QmW9wyFouBaeRRVRXFckokYa/7ok+VSt4tploRTeocQwsf3ykUIWSJJTVGIhQJQrvOrmoaqaZjBCKMD48TjSXzfp1gsomsnbmWcUVdBf34CVdNJpFK0dQ+xsKWWjbu6N4E8Q1U1dDPUzdRsHwAAIYQfrp9naMMDCCkxdZ3xokNlOFBS2/LCGYZRiuQOuXdS+HIhEaRE1fQSp8hS5VjTdCqiJR8ty1scUtEwIpUI2UcwGERKybx583h0fQfPvXWAS5bPZflJZRLsT/Nuex87OkfJ2CrJ0uYrxWKRsGnwk8c2IKW8Hzh/on9/oWHp6u+Wu8uPDcChrOi6bjSTmQimAjGEcImnatkt61iopPGEwCxVLPGlwrbOfmLxKI6msmNvN8OjE5x/xgKeXvc2K06bz2mxCFnbpX9knNpokKBpopgGQVSilPy9Ami6QSheiaZKkvEItm0TCASIxWIEAgEymQyPv9HBL5/fQiwexfVLmyoNDQ00RyKMjIxQKBQYS6fZ2Rmleyhzj5TylwCX/fWLZ4US1buP10h9LA04xxMSjBC+J8ln0uSEwTa3inpnnEDIQFFUFE0hGQ7y9NZ29q/fSktDDa+/s5u/eehZbrr2IjZuaefRfT3MqUlx5ZLZhEwdqagomo4iYK+bIBCIoCo2AdMgXlGLHgx54/u36NlsFlVVyefzmKZJbW0tiUSpD2D58uWEQiHWrVuH4zhks1lc1yWXy5GKBVm/reMBKeVtUwXXyvp3y+30H7hD5LzmOfOpnHESA/EUcnjg3aH+rqVW1QJ0v4IV/hAJWUDTNOIB+OzVqwlWpQC46dqLGEpnqKlIlH7JdqB7AL9oIVwfX1EYc2CXMo0tmQzCtXqDptag6RooKnqkYjxXdLLZbLYlEAhM9R/ouo5pmsRipWpyIBCgqqqKvr4+crncFAD5fOEV4JYjZCwCPHzDfG5+TPlAAFzTNHcJRCsQjo2mqv/42sZX151yQf2XNgxVkKtr4ZTAKHPUAZR4CGHoeI5bKlmVM8GD3VYmsjIJfTaaBqMixBMsYiIzyu43n3wcTd/h2bk/83zo2vISjutXKfBTz/Muy2QyJ8diMYQQWJbFZHfJpk2b8H2/VKIfH6dYLOI4Tokwdf1q13UPW+2Hb5h/EAlPnhgAKeXFQMuutzcQ7h2ip7uTeDjwLwtmVuf3v/FE+5Ily7+9x1hYsTs5h9aKuVxS2U+NWgTXxZcSPWAeXlv0fQiZDFdN542xKnrtMFbvFjb/9rF/8IXz9UyueHbBKg4L7OpisYhlWcTj8bWhUOiZfD6/PhgMIoTAtm3Gx8dRlFLVebJbJJ/PY1kWBcvCF+LXV3zn2Ylrf77zMKEPHTuHiu/bJrcEYPPrL4LyElL4T11z6cd6suOjaqoi8ovO/dseeuuFdTclZyy8OXPWFY07rfmEVZ/FwT6Wp0apDPuowkMPBFBVlZyjsG6smS0DLgc6eujeseGxJfLAHbriDTSs+VVu7Z3ndVj5wloh/U9JKR/2PO9bqqq2BQIBo+h4Xyu64tuRQBjPLpDJZKa6TzRNw3EccrkclmUhzDjVrc2/DlY2nbAzsHfCe18TeAAwfd9fA9SVe2tLrr/k/r2LWpN3L0gM3333/71rde2cZd+uW/qR0zLVM9hgNaOqGppw0BWJJ5VSpWd8hM4NT7zqDLR/5+az577YN2gwbKni4RvmE7vN67Zd/3uGrvw0mUzsGhwcHKmpqVGklPYnfvLOXz3/zasvnLZ01crh916lmO5FSolpmkSjUTKZDJlMBjNZR6R2Ng2LVj55IrIDCOjKsY/MHHleoHzNlFI6R97wsS/+EIDYyRcB8MjnFmgV9TM/3rDovM+EYqmlUlUjVrrfCUYSw0hvv65pv6xsbH0tdvJFI8eyy+ONa3++k0c+t+CjTadc8PTs8z7Je4/fQ364+/DVC4SpXbSKUGXDL0+6+I8+A8gT/faRDV0nBOD9xse++MMpED7o+CCCHwnCr28+9TtzL7juzpo5y9jx2D3khjoPdpmc/lE8X9Kw5PzWhsXn732/OY4FwIc+L/D0j750TI04cmS3P3/Iu/kfArDNX/31zadVVM9eeuOCK77Im3/3p3jFPA1LVhOrn0NhbPCRhsXn7/swAP9ODkxMAnH8Mf8/OgWeXfjxzud/cePp1/0ly2+8h44NT1DVuoxiZgThuWs+6HG5Y2n2f86hqd/hePiG+fyvB9/bPrT7zZu6316LZgSpW3guvmPTs+Xl25dec8f4h139D31e4L8DBHjvgX+9fVWlFOKbAB2bnrrr0rue/P5/RPj/8oOT70dMH3AkKB2ddX4Xi6f8Tz89rvI/fPzbAPRdR2HoNtjZAAAAAElFTkSuQmCC" alt=""><h1>寻仙模型查看器</h1></div>
+  <button id="bFront" disabled><span class="dot"></span>显示游戏窗口</button>
+  <button id="bBell" title="通知" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+    <span class="badge" id="badge"></span>
+  </button>
 </header>
 
+<div class="card notes" id="notes">
+  <i class="tail"></i>
+  <div class="notes-list" id="notesList"></div>
+</div>
+
 <main>
-  <section class="card">
-    <h2><span class="grow">角色表 cha_pic</span><span id="count"></span></h2>
-    <div class="search">
-      <input type="search" id="q" placeholder="搜索名字、拼音路径或编号，例如：黄鼠狼、gw_、1024" autofocus>
-      <div class="chips" id="cats"></div>
-      <div class="opts">
-        <label><input type="checkbox" id="withEquip" checked> 带上表里的装备</label>
-        <span>点一行就把模型放到游戏视角中心</span>
+  <aside class="card catalogue">
+    <div class="section-head"><span>添加角色</span><span class="index" id="count"></span></div>
+    <input type="search" id="q" placeholder="搜索名字、目录或编号" autofocus>
+    <div class="chips" id="cats"></div>
+    <div class="list" id="list"></div>
+  </aside>
+
+  <section class="card scene">
+    <div class="section">
+      <div class="section-head"><span>地图</span><span id="mapNow" hidden>载入中…</span></div>
+      <div class="mapbar">
+        <input type="search" id="mapQ" placeholder="筛选地图">
+        <select id="mapSel"></select>
       </div>
     </div>
-    <div class="list" id="list"></div>
+
+    <div class="section">
+      <div class="section-head"><span>模型</span><button id="bClear" class="danger" disabled>清空</button></div>
+      <div class="models" id="models"><span class="empty">还没有模型</span></div>
+    </div>
+
   </section>
 
-  <section class="right">
-    <div class="card">
-      <h2><span class="grow">地图背景</span><span id="mapNow">未载入</span></h2>
-      <div class="body">
-        <div class="mapbar">
-          <input type="search" id="mapQ" placeholder="筛选地图">
-          <select id="mapSel"></select>
-          <button class="primary" id="bMap" disabled>载入</button>
-        </div>
-        <div class="campad">
-          相机
-          <button data-c="walk 8 0" title="前进">↑</button>
-          <button data-c="walk -8 0" title="后退">↓</button>
-          <button data-c="walk 0 -8" title="左移">←</button>
-          <button data-c="walk 0 8" title="右移">→</button>
-          <span class="sep"></span>
-          <button data-c="yaw -20" title="向左转">⟲</button>
-          <button data-c="yaw +20" title="向右转">⟳</button>
-          <button data-c="pitch +10" title="更俯视">俯</button>
-          <button data-c="pitch -10" title="更平视">仰</button>
-          <button data-c="zoom -3" title="拉近">近</button>
-          <button data-c="zoom +3" title="拉远">远</button>
-          <span class="sep"></span>
-          <button id="bCamModel" title="相机对准当前模型">对准模型</button>
-        </div>
-        <div class="campad">
-          时间 <input type="range" id="hour" min="0" max="23" step="1" value="12" style="width:160px">
-          <b id="hourV">12:00</b>
-          <label><input type="checkbox" id="timeFlow" checked> 时间流动</label>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2><span class="grow">场景里的模型</span><button id="bClear" class="danger" disabled>全部清空</button></h2>
-      <div class="body"><div class="models" id="models"><span class="empty">还没有模型，从左边点一个</span></div></div>
-    </div>
-
-    <div class="card">
-      <h2><span class="grow" id="curTitle">当前模型</span></h2>
-      <div class="body ctl">
+  <section class="card inspector none" id="insp">
+    <p class="hint">点「模型」里的一个模型，<br>或者从左边添加一个</p>
+    <div class="section">
+      <div class="section-head"><span>当前模型</span></div>
+      <div class="curname" id="curTitle"></div>
+      <div class="ctl">
         <div class="field">
           <label>朝向 <b id="rotV">0°</b></label>
           <input type="range" id="rot" min="0" max="359" value="0" disabled>
@@ -191,51 +273,95 @@
           <label>缩放 <b id="scaleV">1.0×</b></label>
           <input type="range" id="scale" min="0.1" max="5" step="0.05" value="1" disabled>
         </div>
-        <div class="equip">
-          <input type="text" id="equipIn" placeholder="装备代码，多件用 * 连接，例如 m_wqa_001" disabled>
-          <button id="bEquip" disabled>加装备</button>
-        </div>
-        <div class="btns">
-          <button id="bHere" disabled title="把模型移到当前视角的中心">移到视角中心</button>
-          <button id="bUnequip" disabled>卸下装备</button>
-          <button id="bStop" disabled title="改播站立或休闲动作">回到待机</button>
-          <button id="bDel" class="danger" disabled>删除</button>
-        </div>
       </div>
     </div>
 
-    <div class="card" style="min-height:0">
-      <h2>
-        <span class="grow">动作</span>
-        <span class="animopts">
-          <label><input type="checkbox" id="loop" checked> 循环</label>
-          <label>速度 <input type="range" id="speed" min="0.1" max="3" step="0.1" value="1"> <b id="speedV">1.0×</b></label>
-        </span>
-      </h2>
-      <div class="body anims" id="anims"><span class="empty">选中一个模型后，这里会列出它的全部动作</span></div>
+    <div class="section grow">
+      <div class="section-head anim-head"><span>动画</span><span id="animTime">0.00 / 0.00</span></div>
+      <div class="anim-filter"><span id="animSummary">—</span><button type="button" id="animDup" data-mode="hidden" disabled><span class="dot"></span><span id="animDupLabel">隐藏重复 (0)</span></button></div>
+      <div class="anim-picker">
+        <button type="button" class="anim-step" id="animPrev" aria-label="上一个动画" title="上一个动画" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 4.5-5.5 5.5 5.5 5.5"/></svg></button>
+        <div class="anim-select-wrap"><select id="animSel" aria-label="选择动画" disabled><option value="" disabled hidden selected>先选中一个模型</option></select></div>
+        <button type="button" class="anim-step" id="animNext" aria-label="下一个动画" title="下一个动画" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5"/></svg></button>
+      </div>
+      <div class="anim-transport">
+        <button type="button" id="animPlay" data-state="play" title="暂停" aria-label="暂停" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6.5 4.5 15 10l-8.5 5.5z"/><path class="i-pause" d="M6 4.5h2.5v11H6zm5.5 0H14v11h-2.5z"/></svg></button>
+        <button type="button" id="animSpeed" title="点击切换播放速度" aria-label="播放速度：1 倍，点击切换">1x</button>
+        <input type="range" id="animProg" min="0" max="1" step="0.001" value="0" disabled aria-label="动画进度">
+        <button type="button" id="animLoop" class="on" aria-pressed="true" title="循环播放">循环</button>
+      </div>
     </div>
   </section>
 </main>
 
-<footer id="log"></footer>
-
-<div class="overlay" id="ov">
-  <div class="box" id="ovBox"></div>
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-label="启动游戏引擎">
+  <div class="box card" id="ovBox"></div>
 </div>
 
 <script>
 const $ = s => document.querySelector(s);
 const ANIM_HINT = { ddad: '倒地挨打', gjxx: '攻击休息', ad: '挨打', dd: '倒地', gj: '攻击', pb: '跑步', qs: '起身', sf: '施法', sw: '死亡', xdz: '小动作', xx: '休息', yun: '眩晕', zl: '走路', yd: '诱敌', jt: '交谈' };
 let rows = [], cats = {}, cat = 'all', shown = 200;
+const byPath = {};
 let models = [], cur = null, ready = false, running = false, playing = null, launching = false;
-let maps = [], scene = false, curMap = '', mapLoading = false, uiShown = false;
+let maps = [], scene = false, curMap = '', mapLoading = false;
+
+// 消息只记进通知历史（存在 localStorage，刷新不丢，最多 200 条），点铃铛查看
+const NOTES_KEY = 'xxviewer-notes';
+let notes = [], unread = 0;
+try { notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); } catch (e) { notes = []; }
 
 function log(msg, cls) {
-  const el = $('#log'), d = document.createElement('div');
-  if (cls) d.className = cls;
-  d.textContent = `${new Date().toLocaleTimeString()}  ${msg}`;
-  el.appendChild(d); el.scrollTop = el.scrollHeight;
+  notes.unshift({ t: Date.now(), msg, cls: cls || '' });
+  notes.length = Math.min(notes.length, 200);
+  try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (e) {}
+  if ($('#notes').classList.contains('show')) { renderNotes(); placeNotes(); }
+  else { unread++; showBadge(); }
 }
+
+function showBadge() { $('#bBell').classList.toggle('has', unread > 0); }
+
+function renderNotes() {
+  const two = n => String(n).padStart(2, '0');
+  const time = t => { const d = new Date(t); return `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
+  // 绿点：添加、载入等完成的事；红点：报错；灰点：其他
+  const kind = n => n.cls === 'e' ? 'e' : (n.cls === 'k' || /^已(添加|载入)/.test(n.msg)) ? 'ok' : '';
+  // 「中文名_gw_hslaige_005」把末尾的目录名拆出来，浅灰小字显示，换行只在两段之间断开
+  const body = m => {
+    const x = m.match(/^(.*?(?:[^\x00-\x7f]|\)))_([A-Za-z][A-Za-z0-9_]*)$/);
+    return x ? `${esc(x[1])}<small>_${esc(x[2])}</small>` : esc(m);
+  };
+  $('#notesList').innerHTML = notes.length ? notes.map(n =>
+    `<div class="note ${kind(n)}"><i></i><span>${body(n.msg)}</span><time>${time(n.t)}</time></div>`).join('')
+    : '<div class="notes-empty">还没有通知</div>';
+}
+
+// 把说话框摆到铃铛正下方，小三角对准铃铛中间；列表高度正好放下前 5 条
+function placeNotes() {
+  const p = $('#notes'), b = $('#bBell').getBoundingClientRect();
+  p.style.top = `${$('header').getBoundingClientRect().bottom + 11}px`;  // 放在顶栏下面，小三角露在空隙里
+  const right = Math.max(7, innerWidth - b.right - 8);
+  p.style.right = `${right}px`;
+  const tail = innerWidth - right - (b.left + b.width / 2) - 10;
+  p.style.setProperty('--tail-r', `${tail}px`);
+  p.style.setProperty('--tail-x', `calc(100% - ${tail + 10}px)`);
+  const list = $('#notesList'), items = [...list.querySelectorAll('.note')];
+  if (items.length > 5) {
+    const cs = getComputedStyle(list);
+    list.style.maxHeight = `${items[4].offsetTop + items[4].offsetHeight - list.offsetTop + parseFloat(cs.paddingBottom)}px`;
+  } else list.style.maxHeight = '';
+}
+
+function toggleNotes(open) {
+  const p = $('#notes'); open ??= !p.classList.contains('show');
+  p.classList.toggle('show', open);
+  $('#bBell').setAttribute('aria-expanded', open);
+  if (open) { renderNotes(); $('#notesList').scrollTop = 0; placeNotes(); unread = 0; showBadge(); }
+}
+addEventListener('resize', () => { if ($('#notes').classList.contains('show')) placeNotes(); });
+$('#bBell').onclick = e => { e.stopPropagation(); toggleNotes(); };
+document.addEventListener('click', e => { if (!e.target.closest('#notes, #bBell')) toggleNotes(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleNotes(false); });
 
 async function call(path, body) {
   const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
@@ -254,19 +380,19 @@ async function cmd(c, quiet) {
 }
 
 /* ---------- 状态 ---------- */
-function setPill(el, on, text) { el.classList.toggle('on', on); el.lastChild.textContent = text; }
 
 async function poll() {
   try {
     const r = await fetch('/api/status'); const s = await r.json();
     running = s.running; ready = s.ready; scene = s.scene;
     if (!mapLoading) { curMap = s.map; showMapNow(); }
-    setPill($('#pGame'), running, running ? '游戏运行中' : '游戏未运行');
-    setPill($('#pPlugin'), ready, ready ? '插件就绪' : (running ? '游戏加载中…' : '插件未就绪'));
+    $('#bFront').classList.toggle('on', ready);
+    $('#bFront').title = ready ? '游戏已连接' : running ? '游戏启动中…' : '游戏未运行';
     renderOverlay(s);
     if (scene && !models.length) refreshModels();
   } catch (e) {
-    setPill($('#pGame'), false, '界面服务已停止');
+    $('#bFront').classList.remove('on');
+    log('界面服务已停止', 'e');
   }
   setTimeout(poll, ready ? 6000 : 2500);
 }
@@ -274,55 +400,48 @@ async function poll() {
 let ovState = '';
 function renderOverlay(s) {
   const ov = $('#ov'), box = $('#ovBox');
-  const state = ready ? 'ready' : (running || launching) ? 'loading' : 'idle:' + (s.films || []).join(',');
-  if (state === ovState) return;   // 状态没变就不重画，免得冲掉用户选的录像
+  const state = ready ? 'ready' : (running || launching) ? 'loading' : 'idle';
+  if (state === ovState) return;
   ovState = state;
   if (ready) { ov.classList.remove('show'); launching = false; enable(); return; }
   ov.classList.add('show'); enable();
-  if (running || launching) {
-    box.innerHTML = `<h3>正在启动游戏</h3><div class="spin"></div>
-      <p>不需要登录，大约 10～20 秒。<br>
-      加载时请让游戏窗口露在外面（别被别的窗口完全盖住），否则会一直卡在加载。</p>
-      <button id="bFront2">显示游戏窗口</button>`;
-    const f2 = $('#bFront2'); if (f2) f2.onclick = () => $('#bFront').click();
-    return;
-  }
-  const opts = '<option value="">干净场景（自己选地图）</option>' +
-    (s.films || []).map(f => `<option value="${f}">录像：${f}</option>`).join('');
-  box.innerHTML = `<h3>启动游戏</h3>
-    <p>不登录、不连服务器。干净场景会停在登录界面，<br>再在右边选一张地图当背景；录像模式会带着录像里的场景和人物。</p>
-    <div class="launch"><select id="film">${opts}</select>
-      <button class="primary" id="bLaunch">一键启动</button></div>`;
+  // 启动前和载入中是同一个弹窗：载入中按钮变灰不可点，里面转圈
+  const busy = running || launching;
+  box.innerHTML = `<img class="logo" src="${$('.brand img').src}" alt=""><h3>寻仙模型查看器</h3>
+    <button class="primary" id="bLaunch"${busy ? ' disabled aria-busy="true"' : ''}>${busy ? '<span class="spin sm"></span>启动中' : '启动游戏引擎'}</button>`;
   const b = $('#bLaunch');
   if (b) b.onclick = async () => {
-    try { launching = true; const j = await call('/api/launch', { film: $('#film').value }); log(j.text, 'k'); renderOverlay(s); }
+    try { launching = true; const j = await call('/api/launch', {}); log(j.text, 'k'); renderOverlay(s); }
     catch (e) { launching = false; ovState = ''; log(e.message, 'e'); renderOverlay(s); }
   };
 }
 
 function enable() {
   const has = scene && cur;
-  $('#bMap').disabled = !ready || mapLoading || !$('#mapSel').value;
-  $('#bUi').disabled = !ready;
-  document.querySelectorAll('.campad button, .campad input').forEach(b => b.disabled = !scene || mapLoading);
-  $('#bCamModel').disabled = !has;
-  ['#rot', '#scale', '#equipIn', '#bEquip', '#bHere', '#bUnequip', '#bStop', '#bDel'].forEach(s => $(s).disabled = !has);
+  $('#insp').classList.toggle('none', !has);
+  $('#mapSel').disabled = !ready || mapLoading;
+  ['#rot', '#scale'].forEach(s => $(s).disabled = !has);
   $('#bClear').disabled = !(scene && models.length);
-  $('#bPause').disabled = $('#bResume').disabled = !scene || !!curMap;
   $('#bFront').disabled = !running;
 }
 
 /* ---------- 地图 ---------- */
-function mapLabel(m) { return `${m.cn || '（无名）'} · ${m.name}${m.units > 30 ? ` · ${m.units} 块，载入较慢` : ''}`; }
+function mapLabel(m) { return `${m.cn || m.name}${m.units > 30 ? '（大地图，载入较慢）' : ''}`; }
+// 下拉框不在载入时，始终显示当前地图；当前地图不在列表里（没载入过 / 被筛选掉）就显示占位项，
+// 这样选列表里任何一项都会触发 change 直接载入
 function showMapNow() {
-  const m = maps.find(x => x.name === curMap);
-  $('#mapNow').textContent = mapLoading ? '载入中…' : m ? `${m.cn || m.name}` : (scene ? '游戏自己的场景' : '未载入');
+  $('#mapNow').hidden = !mapLoading;
+  if (mapLoading) return;
+  const sel = $('#mapSel'), has = [...sel.options].some(o => o.value === curMap && curMap);
+  sel.value = has ? curMap : '';
 }
 function renderMaps() {
-  const q = $('#mapQ').value.trim().toLowerCase(), keep = $('#mapSel').value;
+  const q = $('#mapQ').value.trim().toLowerCase();
   const list = maps.filter(m => !q || m.name.includes(q) || (m.cn || '').includes(q));
-  $('#mapSel').innerHTML = list.map(m => `<option value="${m.name}">${esc(mapLabel(m))}</option>`).join('');
-  if (list.some(m => m.name === keep)) $('#mapSel').value = keep;
+  const ph = list.length ? '选择地图' : '没有匹配的地图';
+  $('#mapSel').innerHTML = `<option value="" disabled hidden>${ph}</option>` +
+    list.map(m => `<option value="${m.name}">${esc(mapLabel(m))}</option>`).join('');
+  showMapNow();
   enable();
 }
 async function loadMaps() {
@@ -330,44 +449,32 @@ async function loadMaps() {
   // 有中文名的在前，小地图在前
   maps.sort((a, b) => (!a.cn - !b.cn) || (a.units - b.units) || a.name.localeCompare(b.name));
   renderMaps();
-  const def = maps.find(m => m.name === 'fb_baxian01'); if (def) $('#mapSel').value = def.name;
 }
 $('#mapQ').oninput = renderMaps;
-$('#mapSel').onchange = enable;
-$('#bMap').onclick = async () => {
-  const m = maps.find(x => x.name === $('#mapSel').value); if (!m) return;
+$('#mapSel').onchange = async () => {
+  const m = maps.find(x => x.name === $('#mapSel').value);
+  if (!m || m.name === curMap || mapLoading) return;
   mapLoading = true; showMapNow(); enable();
-  log(`载入地图 ${m.cn || ''} ${m.name}…${m.units > 30 ? '（大地图，可能要几分钟）' : ''}`, 'k');
+  log(`正在载入 ${m.cn || m.name}…`, 'k');
   try {
     const j = await call('/api/loadmap', { name: m.name });
     const err = !j.text.startsWith('OK');
-    log(j.text.replace(/\n/g, '  '), err ? 'e' : 'k');
+    log(err ? j.text : `已载入 ${m.cn || m.name}`, err ? 'e' : 'k');
     if (!err) {
-      curMap = m.name; scene = true; uiShown = false; cur = null;
-      $('#hour').value = 12; $('#hourV').textContent = '12:00'; $('#timeFlow').checked = true;
-      $('#curTitle').textContent = '当前模型'; $('#anims').innerHTML = '<span class="empty">选中一个模型后，这里会列出它的全部动作</span>';
+      curMap = m.name; scene = true; cur = null;
+      clearCur();
       refreshModels();
     }
   } catch (e) { log(e.message, 'e'); }
   mapLoading = false; showMapNow(); enable();
 };
-let hourTimer;
-$('#hour').oninput = e => {
-  $('#hourV').textContent = `${e.target.value}:00`;
-  clearTimeout(hourTimer); hourTimer = setTimeout(() => cmd(`astro ${e.target.value} 0`, true), 80);
-};
-$('#timeFlow').onchange = e => cmd(`logic ${e.target.checked ? 1 : 0}`, true);
-document.querySelectorAll('.campad button[data-c]').forEach(b => b.onclick = () => cmd(b.dataset.c, true));
-$('#bCamModel').onclick = async () => {
-  const m = models.find(x => x.name === cur); if (!m) return;
-  cmd(`cam ${m.pos[0]} ${m.pos[2]}`, true);
-};
-$('#bUi').onclick = async () => { uiShown = !uiShown; await cmd(`ui ${uiShown ? 1 : 0}`); };
-
 /* ---------- 角色表 ---------- */
 async function loadRows() {
   const j = await (await fetch('/api/rows')).json();
   rows = j.rows; cats = j.categories;
+  for (const r of rows) r.cn = r.name.trim().replace(/[_\s]*[A-Za-z][A-Za-z0-9_]*$/, '').replace(/[_ ]+$/, '') || r.name;
+  // 场景里的模型按路径找回中文名（游戏里添加的也能显示）
+  for (const r of rows) byPath[r.path.toLowerCase()] ??= r.cn;
   const all = { all: '全部', ...cats, other: '其他' };
   $('#cats').innerHTML = Object.entries(all).map(([k, v]) =>
     `<button class="chip ${k === 'all' ? 'active' : ''}" data-c="${k}">${v}</button>`).join('');
@@ -393,8 +500,7 @@ function renderList() {
   $('#count').textContent = `${f.length} / ${rows.length}`;
   const html = f.slice(0, shown).map(r =>
     `<div class="row" data-id="${r.id}" title="${esc(r.path)}${r.equip ? '\n装备：' + esc(r.equip) : ''}">
-       <span class="id">#${r.id}</span><span class="nm">${esc(r.name)}</span>
-       <span class="tag">${r.equip ? '有装备 · ' : ''}${r.scale}×</span></div>`).join('');
+       <span class="id">#${r.id}</span><span class="nm">${esc(r.cn)}</span></div>`).join('');
   $('#list').innerHTML = html + (f.length > shown ? `<div class="more"><button id="bMore">再显示 200 条（共 ${f.length}）</button></div>` : '');
   const m = $('#bMore'); if (m) m.onclick = () => { shown += 200; renderList(); };
 }
@@ -402,17 +508,16 @@ function renderList() {
 $('#q').oninput = () => { shown = 200; renderList(); };
 $('#list').onclick = async e => {
   const row = e.target.closest('.row'); if (!row) return;
-  if (!ready) { log('游戏还没就绪，等右上角显示「插件就绪」', 'e'); return; }
+  if (!ready) { log('游戏还没启动好', 'e'); return; }
   const r = rows.find(x => x.id === +row.dataset.id);
-  log(`放置 #${r.id} ${r.name} …`, 'k');
   try {
-    const j = await call('/api/spawn', { id: r.id, equip: $('#withEquip').checked });
+    const j = await call('/api/spawn', { id: r.id });
     const err = j.text.includes('ERR');
-    log(j.text.replace(/\n/g, '  '), err ? 'e' : '');
+    log(err ? j.text.replace(/\n/g, '  ') : `已添加 ${r.name}`, err ? 'e' : '');
     if (!err) {
       await refreshModels();
       const name = (j.text.match(/OK (xxv_\d+)/) || [])[1];
-      if (name) { labels[name] = r.name; selectModel(name, true, parseFloat(r.scale) || 1); }
+      if (name) { labels[name] = r.cn; selectModel(name, true, parseFloat(r.scale) || 1); }
     }
   } catch (e) { log(e.message, 'e'); }
 };
@@ -421,43 +526,183 @@ $('#list').onclick = async e => {
 const labels = {};
 async function refreshModels() {
   try { models = (await call('/api/models')).models; } catch (e) { models = []; }
-  const c = models.find(m => m.current); if (c && !cur) cur = c.name;
+  const c = models.find(m => m.current);
+  if (c && !cur) {  // 打开网页时游戏里已经选中了一个：直接显示它
+    cur = c.name; loadAnims();
+  }
   if (cur && !models.some(m => m.name === cur)) cur = null;
-  $('#models').innerHTML = models.length ? models.map(m =>
+  // 按场景里的顺序编号，同名模型也能分清（删掉一个后面的会往前补）
+  $('#models').innerHTML = models.length ? models.map((m, i) =>
     `<div class="model ${m.name === cur ? 'cur' : ''}" data-n="${m.name}">
-       <b>${esc(labels[m.name] || m.name)}</b><small>${m.name} · ${esc(m.path.split('\\').pop())}</small></div>`).join('')
-    : (scene ? '<span class="empty">还没有模型，从左边点一个</span>' : '<span class="empty">先在上面载入一张地图</span>');
+       <b>${esc(modelName(m))}</b><em>#${i + 1}</em><button class="x" title="删除">×</button></div>`).join('')
+    : '<span class="empty">还没有模型</span>';
+  const i = models.findIndex(m => m.name === cur);
+  $('#curTitle').innerHTML = i < 0 ? '' : `${esc(modelName(models[i]))}<em>#${i + 1}</em>`;
   enable();
 }
 
-$('#models').onclick = e => { const m = e.target.closest('.model'); if (m) selectModel(m.dataset.n, false); };
+function modelName(m) { return labels[m.name] || byPath[m.path.toLowerCase()] || m.name; }
+$('#models').onclick = e => {
+  const m = e.target.closest('.model'); if (!m) return;
+  if (e.target.closest('.x')) delModel(m.dataset.n); else selectModel(m.dataset.n, false);
+};
+
+// 插件的 del 只删当前选中的模型：先选中要删的，删完再选回原来的
+async function delModel(name) {
+  const keep = cur !== name ? cur : null;
+  await cmd(`sel ${name}`, true);
+  const gi = models.findIndex(x => x.name === name);
+  await cmd('del', true);
+  log(`已删除 ${gi < 0 ? name : `${modelName(models[gi])} #${gi + 1}`}`);
+  delete labels[name];
+  if (keep) await cmd(`sel ${keep}`, true);
+  else { cur = null; clearCur(); }
+  refreshModels();
+}
 
 async function selectModel(name, fresh, scale) {
   cur = name; playing = null;
+  if (animPaused) { animPaused = false; cmd('aresume', true); }
   await cmd(`sel ${name}`, true);
-  $('#curTitle').textContent = `当前模型：${labels[name] || name}`;
   if (fresh) { $('#rot').value = 0; $('#rotV').textContent = '0°'; $('#scale').value = scale; $('#scaleV').textContent = `${(+scale).toFixed(2)}×`; }
   await refreshModels();
   loadAnims();
 }
 
+// 下拉框第一项是占位（不可选），没选动画时显示它
+// 全部动画、重复表（别名 → 它等同的那个动画，来自动画演示页）、是否隐藏重复
+let allAnims = [], animAlias = {}, hideDup = true;
+function setAnims(list, ph) {
+  allAnims = list; animAlias = {}; hideDup = true;
+  renderAnims(ph);
+}
+function renderAnims(ph) {
+  const sel = $('#animSel'), keep = sel.value;
+  const dups = allAnims.filter(a => animAlias[a]);
+  const shown = hideDup ? allAnims.filter(a => !animAlias[a]) : allAnims;
+  sel.innerHTML = `<option value="" disabled hidden selected>${esc(ph || '选择动画')}</option>` + shown.map(a => {
+    const p = (a.match(/^[a-z]+/) || [''])[0];  // 字母前缀，如 gj01 → gj、ddad01 → ddad
+    return `<option value="${a}">${a}${ANIM_HINT[p] ? ` · ${ANIM_HINT[p]}` : ''}${animAlias[a] ? ` ≈ ${animAlias[a]}` : ''}</option>`;
+  }).join('');
+  if (shown.includes(keep)) sel.value = keep;
+  sel.disabled = $('#animPrev').disabled = $('#animNext').disabled = !shown.length;
+  const b = $('#animDup'); b.disabled = !dups.length; b.dataset.mode = hideDup ? 'hidden' : 'all';
+  $('#animDupLabel').textContent = hideDup ? `隐藏重复 (${dups.length})` : '显示所有';
+  $('#animSummary').textContent = allAnims.length ? `${shown.length} / ${allAnims.length} 个动画` : '—';
+}
 async function loadAnims() {
+  setAnims([], '读取动画…'); showAnimPos(null);
+  const mine = cur;
   try {
     const { anims } = await call('/api/anims');
-    $('#anims').innerHTML = anims.map(a => {
-      const p = (a.match(/^[a-z]+/) || [''])[0];  // 字母前缀，如 gj01 → gj、ddad01 → ddad
-      return `<button class="anim" data-a="${a}">${a}<small>${ANIM_HINT[p] || '&nbsp;'}</small></button>`;
-    }).join('') || '<span class="empty">这个模型没有动作</span>';
-  } catch (e) { $('#anims').innerHTML = `<span class="empty">${esc(e.message)}</span>`; }
+    if (cur !== mine) return;
+    setAnims(anims, anims.length ? '选择动画' : '这个模型没有动画');
+    // 重复表按模型目录名查（路径 special\xxx\config\xxx.cct 里的 xxx）
+    const path = (models.find(m => m.name === mine) || {}).path || '';
+    const id = (path.split(/[\\/]/).pop() || '').replace(/\.cct$/i, '');
+    const { aliases } = await call('/api/aliases', { id });
+    if (cur !== mine || !aliases) return;
+    animAlias = aliases; renderAnims(allAnims.length ? '选择动画' : '这个模型没有动画');
+  } catch (e) { if (cur === mine && !allAnims.length) setAnims([], e.message); }
 }
-
-$('#anims').onclick = async e => {
-  const b = e.target.closest('.anim'); if (!b) return;
-  const loop = $('#loop').checked ? 1 : 0, sp = $('#speed').value;
-  await cmd(`anim ${b.dataset.a} ${loop} ${sp}`, true);
-  document.querySelectorAll('.anim').forEach(x => x.classList.toggle('playing', x === b && loop));
-  playing = b.dataset.a;
+$('#animDup').onclick = () => {
+  const prev = $('#animSel').value;
+  hideDup = !hideDup; renderAnims();
+  // 正选着的动画被隐藏了，就换成它等同的那个并播放
+  if (prev && $('#animSel').value !== prev) {
+    const to = animAlias[prev]; if (to) playAnim(to);
+  }
 };
+
+let animSpeed = 1, animLoop = 1, animPaused = false, animInfo = null, progDrag = false;
+async function playAnim(a) {
+  $('#animSel').value = a;
+  if (animPaused) { await cmd('aresume', true); animPaused = false; }   // 选了新动画就继续播
+  await cmd(`anim ${a} ${animLoop} ${animSpeed}`, true);
+  playing = a; animSync = null;
+  pollAnimPos();
+}
+// 进度：向插件问当前帧 / 总帧数 / 时长（apos），播放时每 0.25 秒一次；暂停也是插件那边停 Logic
+// （场景里所有模型、走路和天色会一起停住）
+// 轮询只隔 0.25 秒问一次，动画才零点几秒长，直接显示会一格一格跳。
+// 所以在两次查询之间，按时间和速度自己往前推（animSync），查询结果和推算差得多才校正。
+let animSync = null;
+function animNow() {
+  if (!animSync) return 0;
+  let t = animSync.t + (animPaused ? 0 : (performance.now() - animSync.at) / 1000 * animSpeed);
+  return animLoop ? t % animSync.dur : Math.min(t, animSync.dur);
+}
+function drawAnimPos() {
+  if (!animSync || progDrag) return;
+  const t = animNow();
+  $('#animProg').value = animSync.dur ? t / animSync.dur : 0;
+  $('#animTime').textContent = `${t.toFixed(2)} / ${animSync.dur.toFixed(2)}`;
+}
+(function frameLoop() { drawAnimPos(); requestAnimationFrame(frameLoop); })();
+function showAnimPos(info) {
+  animInfo = info;
+  const t = info && info.frames ? info.dur * Math.min(info.cur, info.frames) / info.frames : 0;
+  if (!info) animSync = null;
+  else {
+    let drift = animSync ? Math.abs(animNow() - t) : Infinity;
+    if (animSync) drift = Math.min(drift, animSync.dur - drift);   // 循环绕一圈的差
+    if (drift > 0.1 || animPaused || animSync.dur !== info.dur) animSync = { t, at: performance.now(), dur: info.dur };
+  }
+  if (!info) { $('#animTime').textContent = '0.00 / 0.00'; if (!progDrag) $('#animProg').value = 0; }
+  else drawAnimPos();
+  $('#animProg').disabled = !info;
+  const pb = $('#animPlay'); pb.disabled = !info;
+  pb.dataset.state = animPaused ? 'play' : 'pause';
+  pb.title = pb.ariaLabel = animPaused ? '继续' : '暂停';
+}
+function parseAnimPos(text) {
+  const m = /cur=(-?\d+) frames=(\d+) dur=([\d.]+) paused=(\d)/.exec(text || '');
+  return m ? { cur: +m[1], frames: +m[2], dur: +m[3], paused: m[4] === '1' } : null;
+}
+async function pollAnimPos() {
+  if (!playing || !cur) { showAnimPos(null); return; }
+  const info = parseAnimPos(await cmd(`apos ${playing}`, true));
+  if (info) animPaused = info.paused;
+  showAnimPos(info);
+}
+setInterval(() => { if (playing && cur && ready && !progDrag && !document.hidden) pollAnimPos(); }, 250);
+$('#animPlay').onclick = async () => {
+  animPaused = !animPaused;
+  await cmd(animPaused ? 'apause' : 'aresume', true);
+  pollAnimPos();
+};
+let seekTimer;
+$('#animProg').oninput = e => {
+  progDrag = true;
+  const f = animInfo && animInfo.frames ? Math.round(+e.target.value * animInfo.frames) : 0;
+  if (animInfo) $('#animTime').textContent = `${(animInfo.dur * f / animInfo.frames).toFixed(2)} / ${animInfo.dur.toFixed(2)}`;
+  clearTimeout(seekTimer); seekTimer = setTimeout(() => cmd(`aseek ${playing} ${Math.min(f, animInfo.frames - 1)}`, true), 40);
+};
+$('#animProg').onchange = () => { progDrag = false; animSync = null; pollAnimPos(); };
+// 速度、循环：游戏里没法在播放中改，所以改了就用新设置从头重播当前动画
+$('#animSpeed').onclick = e => {
+  const speeds = [1, 2, 0.5];
+  animSpeed = speeds[(speeds.indexOf(animSpeed) + 1) % speeds.length];
+  e.currentTarget.textContent = `${animSpeed}x`;
+  e.currentTarget.setAttribute('aria-label', `播放速度：${animSpeed} 倍，点击切换`);
+  if (playing) playAnim(playing);
+};
+$('#animLoop').onclick = e => {
+  animLoop = animLoop ? 0 : 1;
+  e.currentTarget.classList.toggle('on', !!animLoop);
+  e.currentTarget.setAttribute('aria-pressed', String(!!animLoop));
+  if (playing) playAnim(playing);
+};
+$('#animSel').onchange = e => { if (e.target.value) playAnim(e.target.value); };
+// 前一个 / 后一个：到头了绕回另一头；还没选过（占位项）时，后一个从第一个开始，前一个从最后一个开始
+function stepAnim(d) {
+  const opts = [...$('#animSel').options].slice(1); if (!opts.length) return;
+  const i = opts.findIndex(o => o.value === $('#animSel').value);
+  const n = i < 0 ? (d > 0 ? 0 : opts.length - 1) : (i + d + opts.length) % opts.length;
+  playAnim(opts[n].value);
+}
+$('#animPrev').onclick = () => stepAnim(-1);
+$('#animNext').onclick = () => stepAnim(1);
 
 /* ---------- 控制 ---------- */
 let rotTimer, scaleTimer;
@@ -469,33 +714,19 @@ $('#scale').oninput = e => {
   $('#scaleV').textContent = `${(+e.target.value).toFixed(2)}×`;
   clearTimeout(scaleTimer); scaleTimer = setTimeout(() => cmd(`scale ${e.target.value}`, true), 60);
 };
-$('#speed').oninput = e => { $('#speedV').textContent = `${(+e.target.value).toFixed(1)}×`; };
-$('#bEquip').onclick = async () => {
-  const v = $('#equipIn').value.trim().replace(/\s+/g, '');
-  if (v) { await cmd(`equip ${v}`); }
-};
-$('#equipIn').onkeydown = e => { if (e.key === 'Enter') $('#bEquip').click(); };
-$('#bHere').onclick = () => cmd('here');
-$('#bUnequip').onclick = () => cmd('unequip');
-$('#bStop').onclick = async () => { await cmd('stop', true); document.querySelectorAll('.anim').forEach(x => x.classList.remove('playing')); };
-$('#bDel').onclick = async () => {
-  await cmd('del', true); delete labels[cur]; cur = null;
-  $('#curTitle').textContent = '当前模型'; $('#anims').innerHTML = '<span class="empty">选中一个模型后，这里会列出它的全部动作</span>';
-  refreshModels();
-};
+function clearCur() {
+  $('#curTitle').textContent = '';
+  setAnims([], '先选中一个模型');
+}
 $('#bClear').onclick = async () => {
-  await cmd('clear', true); cur = null;
-  $('#curTitle').textContent = '当前模型'; $('#anims').innerHTML = '<span class="empty">选中一个模型后，这里会列出它的全部动作</span>';
-  refreshModels();
+  await cmd('clear', true); log('已删除全部模型'); cur = null; clearCur(); refreshModels();
 };
-$('#bPause').onclick = () => cmd('pause');
-$('#bFront').onclick = async () => { try { log((await call('/api/front')).text); } catch (e) { log(e.message, 'e'); } };
-$('#bResume').onclick = () => cmd('resume');
+$('#bFront').onclick = async () => { try { await call('/api/front'); } catch (e) { log(e.message, 'e'); } };
 
 loadRows();
 loadMaps();
 poll();
-log('界面已打开');
+
 </script>
 </body>
 </html>

@@ -455,6 +455,18 @@ static int g_load_pct = -1;
  * 所以插件载入的地图由钩子每帧替它调整个 Logic。0 = 不调（时间和光照停住）。 */
 static int g_logic = 1;
 static long g_tick_count;   /* hook_tick 调用次数，调试量帧率用 */
+/* 暂停动画：动作每调一次 Logic 前进一帧，所以暂停就是不调（场景时间、走路也一起停）。
+ * g_step_once 用于暂停时拖进度条：跳帧后补调一次，让画面按新的帧重画。 */
+static int g_anim_paused;
+static int g_step_once;
+/* 进度条用的“自己记的时钟”：引擎的 GetAnimationCurFrame 对角色永远返回 0，读不到进度。
+ * 但动作只在 Logic 被调用时前进（每次 1/30 秒 × 速度），所以数 Logic 调用次数就能算出播放到哪。
+ * 暂停时 Logic 不调，时钟自然也停。 */
+static long g_logic_calls;
+static char g_ap_name[64];
+static float g_ap_speed = 1.0f, g_ap_off;   /* 速度；起点（秒，跳帧后不是 0） */
+static int g_ap_loop = 1;
+static long g_ap_base;                      /* 起点时的 g_logic_calls */
 
 static int g_xui;              /* 0 还不知道，1 面板可用，-1 没装面板或不用（见下面游戏内地图面板） */
 static int g_xui_loading;      /* 面板的载入画面开着 */
@@ -1181,6 +1193,11 @@ static void run_command(char *line)
         reply("OK e54=%.3f\n", *(float *)((uint8_t *)scene + 0xe54));
         return;
     }
+    if (!strcmp(argv[0], "apause") || !strcmp(argv[0], "aresume")) {   /* 暂停 / 继续播放动画 */
+        g_anim_paused = !strcmp(argv[0], "apause");
+        reply("OK paused=%d\n", g_anim_paused);
+        return;
+    }
     if (!strcmp(argv[0], "logic")) {   /* 每帧替场景调 SceneQTreeManager::Logic（虚表 +0x14） */
         if (argc >= 2) g_logic = atoi(argv[1]);
         reply("OK logic=%d\n", g_logic);
@@ -1360,6 +1377,10 @@ static void run_command(char *line)
             p_str_ctor(&a, argv[1]);
             ok = p_add_anim(m->ctrl, &a, speed, loop, 0.0f, 0.0f, 1.0f, 1.0f, 0, 7);
             p_str_dtor(&a);
+            if (ok) {   /* 重新计时 */
+                snprintf(g_ap_name, sizeof g_ap_name, "%s", argv[1]);
+                g_ap_speed = speed; g_ap_loop = loop; g_ap_off = 0; g_ap_base = g_logic_calls;
+            }
             reply(ok ? "OK\n" : "ERR AddAnimation 失败（动作名不对？用 anims 查）\n");
             return;
         }
@@ -1393,6 +1414,44 @@ static void run_command(char *line)
                 dot = (d.x * vx + d.y * vy + d.z * vz) / len / vl;
                 reply("  缩放 %.3f,%.3f：偏 %.2f 度\n", kx[k], ky[k], acosf(dot > 1 ? 1 : dot) * 57.2958f);
             }
+            return;
+        }
+        if (!strcmp(argv[0], "apos") || !strcmp(argv[0], "aseek")) {
+            /* apos <动作>：当前帧 / 总帧数 / 时长 / 是否暂停，网页的进度条用
+             * aseek <动作> <帧> [标志]：跳到某一帧（SeekAnimationFrame 最后一个 bool 的含义没查清，默认 0） */
+            HMODULE core = GetModuleHandleA("pge_core.dll");
+            typedef float (__thiscall *fn_dur)(void *ctrl, vc_string *n, int lock);
+            typedef int (__thiscall *fn_num)(void *ctrl, vc_string *n, int lock);
+            typedef char (__thiscall *fn_seek)(void *ctrl, vc_string *n, int frame, char flag);
+            fn_dur dur = (fn_dur)GetProcAddress(core, "?GetAnimationDuration@CharacterCtrl@pge@@UAEMABV" STR_T "W4eANIMATION_LOCK@12@@Z");
+            fn_num num = (fn_num)GetProcAddress(core, "?GetAnimationFrameNum@CharacterCtrl@pge@@UAEHABV" STR_T "W4eANIMATION_LOCK@12@@Z");
+            fn_seek seek = (fn_seek)GetProcAddress(core, "?SeekAnimationFrame@CharacterCtrl@pge@@UAE_NABV" STR_T "H_N@Z");
+            int is_seek = !strcmp(argv[0], "aseek");
+            vc_string a;
+            if (argc < 2 || (is_seek && argc < 3) || !dur || !num || (is_seek && !seek)) {
+                reply("ERR 用法：apos <动作> / aseek <动作> <帧> [标志]（或找不到导出）\n");
+                return;
+            }
+            p_str_ctor(&a, argv[1]);
+            {
+                int frames = num(m->ctrl, &a, 7);
+                float d = dur(m->ctrl, &a, 7), t = 0;
+                if (is_seek) {
+                    int f = atoi(argv[2]);
+                    char ok = seek(m->ctrl, &a, f, argc >= 4 ? (char)atoi(argv[3]) : 0);
+                    if (g_anim_paused) g_step_once = 1;   /* 暂停时补调一次 Logic，画面才会更新 */
+                    if (!ok) { p_str_dtor(&a); reply("ERR SeekAnimationFrame 失败\n"); return; }
+                    snprintf(g_ap_name, sizeof g_ap_name, "%s", argv[1]);
+                    g_ap_off = frames > 0 ? d * f / frames : 0; g_ap_base = g_logic_calls;
+                }
+                if (!strcmp(g_ap_name, argv[1]) && d > 0) {
+                    t = g_ap_off + (g_logic_calls - g_ap_base) * g_ap_speed / 30.0f;
+                    if (g_ap_loop) t = fmodf(t, d); else if (t > d) t = d;
+                }
+                reply("OK cur=%d frames=%d dur=%.3f paused=%d\n",
+                      d > 0 ? (int)(t / d * frames) : 0, frames, d, g_anim_paused);
+            }
+            p_str_dtor(&a);
             return;
         }
         if (!strcmp(argv[0], "aprobe")) {   /* 调试：动作时长、帧数、当前帧，用来量动作播放速度 */
@@ -1654,14 +1713,16 @@ static void __thiscall hook_tick(void *engine)
     /* SceneQTreeManager::Logic 每调一次动作就前进固定的一帧（1/30 秒；游戏固定 30 帧/秒调它），
        不能每帧都调：窗口在前台时有 100 多帧/秒，动作会快好几倍。按真实时间每 1/30 秒调一次，
        落后太多时最多补 3 次。时间用 1/3 毫秒计，免得 33.3 毫秒取整累积误差 */
-    if (g_logic && g_map_scene && p_get_scene() == g_map_scene) {
+    if (g_logic && g_map_scene && p_get_scene() == g_map_scene && (!g_anim_paused || g_step_once)) {
         static unsigned long long last;
         unsigned long long now = (unsigned long long)GetTickCount() * 3;
         int n = 0;
+        if (g_step_once) { g_step_once = 0; last = now - 100; }   /* 只补一次 */
         if (!last || now - last > 3000) last = now - 100;
         while (now - last >= 100 && n < 3) {
             walk_step(g_map_scene);
             ((void (__thiscall *)(void *))(*(void ***)g_map_scene)[5])(g_map_scene);
+            g_logic_calls++;
             last += 100;
             n++;
         }

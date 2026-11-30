@@ -18,6 +18,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -172,6 +173,26 @@ def parse_models(text: str) -> list[dict]:
     return models
 
 
+# 动画“重复”表（xx01、sw01 其实就是 gjxx01 这种）来自动画演示页的模型目录，
+# 演示页没开就读不到，界面上就只显示动画总数、不提供“隐藏重复”
+CATALOG_URL = os.environ.get("XXV_CATALOG_URL", "http://localhost:5173/model-catalog.json")
+_catalog: dict = {"at": 0.0, "aliases": None}
+
+
+def anim_aliases(model_id: str) -> dict | None:
+    now = time.time()
+    if now - _catalog["at"] > 60 or (_catalog["aliases"] is None and now - _catalog["at"] > 5):
+        _catalog["at"] = now
+        try:
+            with urllib.request.urlopen(CATALOG_URL, timeout=2) as r:
+                models = json.load(r).get("models", [])
+            _catalog["aliases"] = {m["id"]: m.get("animationAliases") or {} for m in models if "id" in m}
+        except Exception:
+            _catalog["aliases"] = None
+    table = _catalog["aliases"]
+    return None if table is None or model_id not in table else table[model_id]
+
+
 def api(path: str, body: dict) -> dict:
     if path == "/api/status":
         running = game_running()
@@ -223,6 +244,8 @@ def api(path: str, body: dict) -> dict:
         if not lines or not lines[0].startswith("OK"):
             raise ValueError(text)
         return {"anims": [x.strip() for x in lines[1:] if x.strip()]}
+    if path == "/api/aliases":
+        return {"aliases": anim_aliases(str(body.get("id", "")))}
     if path == "/api/cmd":
         cmd = str(body.get("cmd", "")).strip()
         if not cmd or "\n" in cmd:
