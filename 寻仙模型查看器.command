@@ -5,4 +5,4 @@ if lsof -iTCP:47811 -sTCP:LISTEN >/dev/null 2>&1; then
   open "http://127.0.0.1:47811/"
   exit 0
 fi
-exec .venv/bin/python server.py
+exec .venv/bin/python server.py "$@"

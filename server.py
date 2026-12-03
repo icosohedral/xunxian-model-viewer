@@ -28,6 +28,8 @@ sys.path.insert(0, str(HERE))
 from xxviewer import DEFAULT_CLIENT, load_cha_pic, load_maps  # noqa: E402
 
 WEB_PORT = int(os.environ.get("XXVIEWER_WEB_PORT", 47811))
+# 设 XXVIEWER_LAN=1 或加 --lan：对局域网开放（手机能访问）。网页没有登录，只在可信网络里用
+LAN = os.environ.get("XXVIEWER_LAN") == "1" or "--lan" in sys.argv
 PLUGIN_PORT = int(os.environ.get("XXVIEWER_PORT", 47810))
 CLIENT = Path(os.environ.get("XXVIEWER_CLIENT", DEFAULT_CLIENT))
 WINE = "/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine"
@@ -285,7 +287,10 @@ class Handler(BaseHTTPRequestHandler):
     def _api(self, body: dict):
         # 只接受本机页面发来的请求，防止别的网站借浏览器操作游戏
         origin = self.headers.get("Origin")
-        if origin and origin not in (f"http://127.0.0.1:{WEB_PORT}", f"http://localhost:{WEB_PORT}"):
+        allowed = (f"http://127.0.0.1:{WEB_PORT}", f"http://localhost:{WEB_PORT}")
+        if LAN:   # 对局域网开放时，页面是从哪个地址打开的，就认哪个地址
+            allowed += (f"http://{self.headers.get('Host', '')}",)
+        if origin and origin not in allowed:
             self._send(403, b"{}", "application/json")
             return
         try:
@@ -299,9 +304,16 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    server = ThreadingHTTPServer(("127.0.0.1", WEB_PORT), Handler)
+    server = ThreadingHTTPServer(("0.0.0.0" if LAN else "127.0.0.1", WEB_PORT), Handler)
     url = f"http://127.0.0.1:{WEB_PORT}/"
     print(f"模型查看器界面：{url}（关掉这个窗口就停止）")
+    if LAN:
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as t:
+                t.connect(("10.255.255.255", 1))
+                print(f"局域网（手机）打开：http://{t.getsockname()[0]}:{WEB_PORT}/  （同一网络的人都能控制，只在可信网络用）")
+        except OSError:
+            pass
     if "--no-browser" not in sys.argv:
         threading.Timer(0.5, lambda: webbrowser.open(url)).start()
     server.serve_forever()

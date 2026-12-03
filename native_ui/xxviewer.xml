@@ -63,15 +63,24 @@
     <panel align="xy" reference="cmn_border_clean"/>
   </panel>
 
+  <!-- 二级菜单：调整 -->
+  <panel name="xxr_menu" size="210,202" align="pin_x1y1" margin="0,0,0,0" visible="false" isolate_align="true" mouse_able="true">
+    <panel align="xy" margin="16,40,16,12">
+      <label name="xxr_title" text="调整" align="y1" size="0,26" font_size="13" text_color="#FFE8B17B"/>
+      <image_button name="xxr_2" text="左转 45°" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_rot_menu"/>
+      <image_button name="xxr_3" text="右转 45°" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_rot_menu"/>
+      <image_button name="xxr_4" text="放大" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_rot_menu"/>
+      <image_button name="xxr_5" text="缩小" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_rot_menu"/>
+    </panel>
+    <panel align="xy" reference="cmn_border_clean"/>
+  </panel>
+
   <!-- 点场景里的模型弹出的菜单。插件用引擎的 GetRay 判断点中了哪个模型，脚本把菜单摆到鼠标位置 -->
-  <panel name="xxm_menu" size="210,322" align="pin_x1y1" margin="0,0,0,0" visible="false" isolate_align="true" mouse_able="true">
+  <panel name="xxm_menu" size="210,262" align="pin_x1y1" margin="0,0,0,0" visible="false" isolate_align="true" mouse_able="true">
     <panel align="xy" margin="16,40,16,12">
       <label name="xxm_title" text="" align="y1" size="0,26" font_size="13" text_color="#FFE8B17B"/>
       <image_button name="xxm_1" text="删除" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
-      <image_button name="xxm_2" text="左转 45°" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
-      <image_button name="xxm_3" text="右转 45°" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
-      <image_button name="xxm_4" text="放大" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
-      <image_button name="xxm_5" text="缩小" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
+      <image_button name="xxm_9" text="调整 &gt;" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
       <image_button name="xxm_6" text="移到视角中心" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
       <image_button name="xxm_7" text="动画 &gt;" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>
       <image_button name="xxm_0" text="关闭" align="y1" size="0,27" margin="0,3,0,0" reference="cmn_btn_fill" on_click="xxviewer.on_menu"/>

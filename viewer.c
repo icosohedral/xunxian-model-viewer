@@ -197,6 +197,11 @@ typedef struct {
     int type;         /* 3 = 主角类，身体全靠装备拼 */
     int equips;       /* 成功装上的装备件数 */
     vec3 dest;
+    /* 当前在播的动画和计时（网页的进度条用；切换模型再切回来时靠它显示在播哪个，见 apos） */
+    char ap_name[64];
+    float ap_speed, ap_off;   /* 速度；起点（秒，跳帧后不是 0） */
+    int ap_loop;
+    long ap_base;             /* 起点时的 g_logic_calls */
 } model_t;
 
 static model_t g_models[MAX_MODELS];
@@ -375,6 +380,7 @@ static void cmd_stop(model_t *m)
         p_str_ctor(&a, name);
         ok = p_add_anim(m->ctrl, &a, 1.0f, 1, 0.0f, 0.0f, 1.0f, 1.0f, 0, 7);
         p_str_dtor(&a);
+        if (ok) m->ap_name[0] = 0;   /* 待机不算“选了动画” */
         reply(ok ? "OK 改播待机动作 %s\n" : "ERR 播放 %s 失败\n", name);
     }
 }
@@ -463,10 +469,6 @@ static int g_step_once;
  * 但动作只在 Logic 被调用时前进（每次 1/30 秒 × 速度），所以数 Logic 调用次数就能算出播放到哪。
  * 暂停时 Logic 不调，时钟自然也停。 */
 static long g_logic_calls;
-static char g_ap_name[64];
-static float g_ap_speed = 1.0f, g_ap_off;   /* 速度；起点（秒，跳帧后不是 0） */
-static int g_ap_loop = 1;
-static long g_ap_base;                      /* 起点时的 g_logic_calls */
 
 static int g_xui;              /* 0 还不知道，1 面板可用，-1 没装面板或不用（见下面游戏内地图面板） */
 static int g_xui_loading;      /* 面板的载入画面开着 */
@@ -499,6 +501,7 @@ typedef char (__thiscall *fn_script_call)(void *self, const char *sig, int nint,
 static const uint8_t kScriptCallSig[7] = {0x8b, 0x41, 0x54, 0x85, 0xc0, 0x75, 0x05};
 static int g_xui_list;         /* 面板的地图列表是否打开（打开时不响应 WASD/F，免得和搜索框打字冲突） */
 static volatile LONG g_xui_toggle;
+static volatile LONG g_tab_next;   /* 按了 Tab：主线程里切到下一个模型 */
 static int g_xui_pending = -1;  /* 面板选中、等载入画面画出来后再载入的地图编号 */
 static int g_xui_wait;
 typedef struct { char name[48]; float x, z; } map_ent;
@@ -1320,6 +1323,7 @@ static void run_command(char *line)
         p_set_angle(ctrl, 0, 30);
         p_set_scaling(obj_of(ctrl), scale, 0);
         g_models[slot].used = 1;
+        g_models[slot].ap_name[0] = 0;
         g_models[slot].ctrl = ctrl;
         g_models[slot].cha = -1;
         g_models[slot].walking = 0;
@@ -1378,8 +1382,8 @@ static void run_command(char *line)
             ok = p_add_anim(m->ctrl, &a, speed, loop, 0.0f, 0.0f, 1.0f, 1.0f, 0, 7);
             p_str_dtor(&a);
             if (ok) {   /* 重新计时 */
-                snprintf(g_ap_name, sizeof g_ap_name, "%s", argv[1]);
-                g_ap_speed = speed; g_ap_loop = loop; g_ap_off = 0; g_ap_base = g_logic_calls;
+                snprintf(m->ap_name, sizeof m->ap_name, "%s", argv[1]);
+                m->ap_speed = speed; m->ap_loop = loop; m->ap_off = 0; m->ap_base = g_logic_calls;
             }
             reply(ok ? "OK\n" : "ERR AddAnimation 失败（动作名不对？用 anims 查）\n");
             return;
@@ -1417,7 +1421,8 @@ static void run_command(char *line)
             return;
         }
         if (!strcmp(argv[0], "apos") || !strcmp(argv[0], "aseek")) {
-            /* apos <动作>：当前帧 / 总帧数 / 时长 / 是否暂停，网页的进度条用
+            /* apos [动作]：这个模型当前在播的动画、速度、循环，以及当前帧 / 总帧数 / 时长 / 是否暂停。
+             * 不带动作名就查这个模型自己记的（网页切回模型时用），没选过动画 name 为空。
              * aseek <动作> <帧> [标志]：跳到某一帧（SeekAnimationFrame 最后一个 bool 的含义没查清，默认 0） */
             HMODULE core = GetModuleHandleA("pge_core.dll");
             typedef float (__thiscall *fn_dur)(void *ctrl, vc_string *n, int lock);
@@ -1428,11 +1433,16 @@ static void run_command(char *line)
             fn_seek seek = (fn_seek)GetProcAddress(core, "?SeekAnimationFrame@CharacterCtrl@pge@@UAE_NABV" STR_T "H_N@Z");
             int is_seek = !strcmp(argv[0], "aseek");
             vc_string a;
-            if (argc < 2 || (is_seek && argc < 3) || !dur || !num || (is_seek && !seek)) {
-                reply("ERR 用法：apos <动作> / aseek <动作> <帧> [标志]（或找不到导出）\n");
+            const char *an = argc >= 2 ? argv[1] : m->ap_name;
+            if ((is_seek && argc < 3) || !dur || !num || (is_seek && !seek)) {
+                reply("ERR 用法：apos [动作] / aseek <动作> <帧> [标志]（或找不到导出）\n");
                 return;
             }
-            p_str_ctor(&a, argv[1]);
+            if (!an[0]) {
+                reply("OK name= speed=1 loop=1 cur=0 frames=0 dur=0.000 paused=%d\n", g_anim_paused);
+                return;
+            }
+            p_str_ctor(&a, an);
             {
                 int frames = num(m->ctrl, &a, 7);
                 float d = dur(m->ctrl, &a, 7), t = 0;
@@ -1441,17 +1451,50 @@ static void run_command(char *line)
                     char ok = seek(m->ctrl, &a, f, argc >= 4 ? (char)atoi(argv[3]) : 0);
                     if (g_anim_paused) g_step_once = 1;   /* 暂停时补调一次 Logic，画面才会更新 */
                     if (!ok) { p_str_dtor(&a); reply("ERR SeekAnimationFrame 失败\n"); return; }
-                    snprintf(g_ap_name, sizeof g_ap_name, "%s", argv[1]);
-                    g_ap_off = frames > 0 ? d * f / frames : 0; g_ap_base = g_logic_calls;
+                    if (strcmp(m->ap_name, an)) { snprintf(m->ap_name, sizeof m->ap_name, "%s", an); m->ap_speed = 1.0f; m->ap_loop = 1; }
+                    m->ap_off = frames > 0 ? d * f / frames : 0; m->ap_base = g_logic_calls;
                 }
-                if (!strcmp(g_ap_name, argv[1]) && d > 0) {
-                    t = g_ap_off + (g_logic_calls - g_ap_base) * g_ap_speed / 30.0f;
-                    if (g_ap_loop) t = fmodf(t, d); else if (t > d) t = d;
+                if (!strcmp(m->ap_name, an) && d > 0) {
+                    t = m->ap_off + (g_logic_calls - m->ap_base) * m->ap_speed / 30.0f;
+                    if (m->ap_loop) t = fmodf(t, d); else if (t > d) t = d;
                 }
-                reply("OK cur=%d frames=%d dur=%.3f paused=%d\n",
-                      d > 0 ? (int)(t / d * frames) : 0, frames, d, g_anim_paused);
+                reply("OK name=%s speed=%g loop=%d cur=%d frames=%d dur=%.3f paused=%d\n",
+                      an, m->ap_speed, m->ap_loop, d > 0 ? (int)(t / d * frames) : 0, frames, d, g_anim_paused);
             }
             p_str_dtor(&a);
+            return;
+        }
+        if (!strcmp(argv[0], "alpha")) {   /* 调试：alpha → 当前 / 目标透明度、是否在渐变；alpha <值> [毫秒] → 设透明度 */
+            HMODULE core = GetModuleHandleA("pge_core.dll");
+            typedef float (__thiscall *fn_getf)(void *obj);
+            typedef char (__thiscall *fn_getb)(void *obj);
+            typedef void (__thiscall *fn_seta)(void *obj, float a, int ms);
+            fn_getf ga = (fn_getf)GetProcAddress(core, "?GetAlpha@StaticObjCtrl@pge@@QAEMXZ");
+            fn_getf gt = (fn_getf)GetProcAddress(core, "?GetTargetAlpha@StaticObjCtrl@pge@@QAEMXZ");
+            fn_getb gl = (fn_getb)GetProcAddress(core, "?IsAlphaLerp@StaticObjCtrl@pge@@QAE_NXZ");
+            fn_seta sa = (fn_seta)GetProcAddress(core, "?SetAlpha@StaticObjCtrl@pge@@QAEXMH@Z");
+            if (!ga || !gt || !gl || !sa) { reply("ERR 找不到透明度导出\n"); return; }
+            if (argc >= 2) sa(obj_of(m->ctrl), (float)atof(argv[1]), argc >= 3 ? atoi(argv[2]) : 0);
+            reply("OK alpha=%.3f target=%.3f lerp=%d\n", ga(obj_of(m->ctrl)), gt(obj_of(m->ctrl)), gl(obj_of(m->ctrl)) ? 1 : 0);
+            return;
+        }
+        if (!strcmp(argv[0], "malpha")) {   /* 调试：malpha <值> 调 SetModeAlpha；mlock <0|1> 调 LockModeAlpha */
+            HMODULE core = GetModuleHandleA("pge_core.dll");
+            typedef void (__thiscall *fn_setm)(void *obj, float a);
+            typedef void (__thiscall *fn_lock)(void *obj, char b);
+            fn_setm sm = (fn_setm)GetProcAddress(core, "?SetModeAlpha@StaticObjCtrl@pge@@QAEXM@Z");
+            if (!sm || argc < 2) { reply("ERR 用法：malpha <值>\n"); return; }
+            sm(obj_of(m->ctrl), (float)atof(argv[1]));
+            reply("OK\n");
+            return;
+        }
+        if (!strcmp(argv[0], "mlock")) {
+            HMODULE core = GetModuleHandleA("pge_core.dll");
+            typedef void (__thiscall *fn_lock)(void *obj, char b);
+            fn_lock lk = (fn_lock)GetProcAddress(core, "?LockModeAlpha@StaticObjCtrl@pge@@QAEX_N@Z");
+            if (!lk || argc < 2) { reply("ERR 用法：mlock <0|1>\n"); return; }
+            lk(obj_of(m->ctrl), (char)atoi(argv[1]));
+            reply("OK\n");
             return;
         }
         if (!strcmp(argv[0], "aprobe")) {   /* 调试：动作时长、帧数、当前帧，用来量动作播放速度 */
@@ -1562,8 +1605,8 @@ static int input_active(void)
 
 static LRESULT CALLBACK view_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
-    if (g_xui == 1 && msg == WM_KEYDOWN && wp == VK_TAB) {   /* Tab 开关游戏内地图列表 */
-        InterlockedExchange(&g_xui_toggle, 1);
+    if (g_xui == 1 && msg == WM_KEYDOWN && wp == VK_TAB) {   /* Tab 切换到下一个模型（地图列表靠右上角「切换地图」按钮开） */
+        if (!(lp & (1 << 30))) InterlockedExchange(&g_tab_next, 1);   /* 按住不放不连续切 */
         return 0;
     }
     if (input_active()) {
@@ -1648,6 +1691,43 @@ static void fix_title(void)
     if (wcscmp(cur, title)) DefWindowProcW(g_hwnd, WM_SETTEXT, 0, (LPARAM)title);
 }
 
+/* WASD 让选中的模型走（相对镜头方向，Shift 跑），镜头跟着走；松手回待机。没选中模型时 WASD 还是平移镜头 */
+static int g_kw_slot = -1, g_kw_run;
+
+static void key_walk_stop(void)
+{
+    if (g_kw_slot < 0) return;
+    if (g_models[g_kw_slot].used) { g_reply_len = 0; cmd_stop(&g_models[g_kw_slot]); }
+    g_kw_slot = -1;
+}
+
+static void key_walk_move(model_t *m, float dx, float dz, float dt, int run)
+{
+    static const char *const walk[] = {"zl01", "zl", "pb01", "pb"};
+    static const char *const jog[] = {"pb01", "pb", "zl01", "zl"};
+    int slot = (int)(m - g_models);
+    float len = sqrtf(dx * dx + dz * dz), step;
+    const vec3 *p;
+    vec3 np;
+    if (len < 1e-4f) return;
+    dx /= len; dz /= len;
+    if (g_kw_slot != slot || g_kw_run != run) {   /* 刚开始走，或者换了模型 / 走跑切换 */
+        if (g_kw_slot >= 0 && g_kw_slot != slot) key_walk_stop();
+        m->walking = 0;          /* 点地走路被打断 */
+        m->ap_name[0] = 0;       /* 动画换了，网页的“当前动画”清掉 */
+        play_first(m, run ? jog : walk, 4, 1);
+        g_kw_slot = slot; g_kw_run = run;
+    }
+    face_dir(m, dx, dz);
+    step = (run ? 5.0f : 2.5f) * dt;   /* 每秒 2.5 个单位和 zl01 的步子差不多 */
+    p = p_get_pos(m->ctrl);
+    np.x = p->x + dx * step;
+    np.z = p->z + dz * step;
+    np.y = p_terrain_h(g_map_scene, np.x, p->y + 3.0f, np.z);
+    p_init_pos(m->ctrl, &np);
+    move_cam(g_map_scene, np.x, np.z);
+}
+
 static void apply_input(void)
 {
     DWORD now = GetTickCount();
@@ -1657,7 +1737,7 @@ static void apply_input(void)
     void *cam;
     g_last_tick = now;
     if (dt > 0.2f) dt = 0.2f;
-    if (!input_active() || !(cam = p_get_cur_cam(g_map_scene))) return;
+    if (!input_active() || !(cam = p_get_cur_cam(g_map_scene))) { key_walk_stop(); return; }
     if (dx || dy) {
         float pitch = cam_f(cam, 0x48) + dy * 0.006f;
         if (pitch > 85.0f * DEG) pitch = 85.0f * DEG;
@@ -1672,7 +1752,7 @@ static void apply_input(void)
         while (notches < 0) { d /= 0.88f; notches++; }
         set_zoom(cam, d, 0);
     }
-    if (g_xui_list) return;   /* 地图列表开着时可能在搜索框里打字，不响应 WASD/F */
+    if (g_xui_list) { key_walk_stop(); return; }   /* 地图列表开着时可能在搜索框里打字，不响应 WASD/F */
     if (GetForegroundWindow() == g_hwnd) {   /* F：相机对准当前模型 */
         static int f_down;
         int down = (GetAsyncKeyState('F') & 0x8000) != 0;
@@ -1691,10 +1771,51 @@ static void apply_input(void)
         if (f || r) {
             vec3 t = *p_cam_target(cam), e = *p_cam_eye(cam);
             float fx = t.x - e.x, fz = t.z - e.z, len = sqrtf(fx * fx + fz * fz);
-            speed = (GetAsyncKeyState(VK_SHIFT) & 0x8000 ? 40.0f : 12.0f) * dt;
+            int shift = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
             if (len < 1e-4f) { fx = 0; fz = 1; } else { fx /= len; fz /= len; }
-            move_cam(g_map_scene, t.x + (fx * f + fz * r) * speed, t.z + (fz * f - fx * r) * speed);
+            if (g_cur >= 0 && g_models[g_cur].used) {
+                key_walk_move(&g_models[g_cur], fx * f + fz * r, fz * f - fx * r, dt, shift);
+            } else {
+                speed = (shift ? 40.0f : 12.0f) * dt;
+                move_cam(g_map_scene, t.x + (fx * f + fz * r) * speed, t.z + (fz * f - fx * r) * speed);
+            }
+        } else key_walk_stop();
+    } else key_walk_stop();
+}
+
+/* Tab：选中下一个模型（按摆放顺序，到头回第一个），头顶的“当前选中”跟着走 */
+static void tab_tick(void)
+{
+    int i, n;
+    if (!InterlockedExchange(&g_tab_next, 0)) return;
+    for (n = 1; n <= MAX_MODELS; n++) {
+        i = ((g_cur < 0 ? -1 : g_cur) + n) % MAX_MODELS;
+        if (g_models[i].used) { g_cur = i; log_line("Tab 选中 %s", g_models[i].name); return; }
+    }
+}
+
+/* 引擎会按镜头位置给角色做“模式透明度”淡出，转开视角再回来有时淡出后不恢复，整个模型半透明。
+   查看器里的模型一律不要淡出：每隔一阵把模式透明度复位成 1、解除锁定 */
+static void keep_opaque(void)
+{
+    static void (__thiscall *set_mode)(void *, float);
+    static void (__thiscall *lock_mode)(void *, char);
+    static int inited;
+    int i;
+    if (g_tick_count % 10) return;
+    if (!inited) {
+        HMODULE core = GetModuleHandleA("pge_core.dll");
+        inited = 1;
+        if (core) {
+            set_mode = (void (__thiscall *)(void *, float))GetProcAddress(core, "?SetModeAlpha@StaticObjCtrl@pge@@QAEXM@Z");
+            lock_mode = (void (__thiscall *)(void *, char))GetProcAddress(core, "?LockModeAlpha@StaticObjCtrl@pge@@QAEX_N@Z");
         }
+    }
+    if (!set_mode || !lock_mode) return;
+    for (i = 0; i < MAX_MODELS; i++) {
+        if (!g_models[i].used || !g_models[i].ctrl) continue;
+        lock_mode(obj_of(g_models[i].ctrl), 0);
+        set_mode(obj_of(g_models[i].ctrl), 1.0f);
     }
 }
 
@@ -1704,6 +1825,8 @@ static void __thiscall hook_tick(void *engine)
     auto_pause();
     hook_window();
     xui_tick();
+    tab_tick();
+    keep_opaque();
     xui_pending_tick();
     xui_char_tick();
     xui_menu_tick();

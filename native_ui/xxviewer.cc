@@ -517,6 +517,7 @@ void on_root_mouse(ui_control* c, int msg, const ui_point& pt)
     bool menu_open = m != NULL && m->visible();
     xxv_hide_child(L"xxm_menu");
     xxv_hide_child(L"xxa_menu");
+    xxv_hide_child(L"xxr_menu");
     xxm_click = menu_open ? 2 : 1;
 }
 
@@ -559,13 +560,14 @@ void xxm_show(void* p)
     float y = xxm_y + 4.0f;
     ui_point sc = ui.screen_size();
     if (x + 210.0f > sc.x) x = sc.x - 210.0f;
-    if (y + 292.0f > sc.y) y = sc.y - 292.0f;
+    if (y + 232.0f > sc.y) y = sc.y - 232.0f;
     if (x < 0.0f) x = 0.0f;
     if (y < 0.0f) y = 0.0f;
     m->set_margin(ui_rect(x, y, 0.0f, 0.0f));
     xxm_mx = x;
     xxm_my = y;
     xxv_hide_child(L"xxa_menu");
+    xxv_hide_child(L"xxr_menu");
     m->visible(true);
 }
 
@@ -707,7 +709,29 @@ void on_anim_next(ui_control*)
     xxa_render();
 }
 
-// 菜单按钮 xxm_1..xxm_6 交给插件执行；xxm_0 是关闭。删除后菜单收起
+// 二级菜单：调整。点了不收起，方便连着点
+void xxr_open()
+{
+    ui_control* m = xxv_child(L"xxr_menu");
+    if (m == NULL) return;
+    float x = xxm_mx + 214.0f;
+    ui_point sc = ui.screen_size();
+    if (x + 210.0f > sc.x) x = xxm_mx - 214.0f;
+    if (x < 0.0f) x = 0.0f;
+    float y = xxm_my;
+    if (y + 202.0f > sc.y) y = sc.y - 202.0f;
+    if (y < 0.0f) y = 0.0f;
+    m->set_margin(ui_rect(x, y, 0.0f, 0.0f));
+    xxv_hide_child(L"xxa_menu");
+    m->visible(true);
+}
+
+void on_rot_menu(ui_control* c)
+{
+    xxm_action = c->name().substr(4, 1).to_int();
+}
+
+// 菜单按钮 xxm_1、xxm_6、xxm_7 交给插件执行；xxm_9 展开调整；xxm_0 是关闭。删除后菜单收起
 void on_menu(ui_control* c)
 {
     int a = c->name().substr(4, 1).to_int();
@@ -715,8 +739,18 @@ void on_menu(ui_control* c)
     {
         xxv_hide_child(L"xxm_menu");
         xxv_hide_child(L"xxa_menu");
+        xxv_hide_child(L"xxr_menu");
     }
-    if (a == 7) xxa_open();
+    if (a == 9)
+    {
+        xxr_open();
+        return;
+    }
+    if (a == 7)
+    {
+        xxv_hide_child(L"xxr_menu");
+        xxa_open();
+    }
     if (a > 0) xxm_action = a;
 }
 

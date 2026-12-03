@@ -527,8 +527,8 @@ const labels = {};
 async function refreshModels() {
   try { models = (await call('/api/models')).models; } catch (e) { models = []; }
   const c = models.find(m => m.current);
-  if (c && !cur) {  // 打开网页时游戏里已经选中了一个：直接显示它
-    cur = c.name; loadAnims();
+  if (c && c.name !== cur) {  // 游戏里选中的和网页不一样（打开网页时、游戏里按 Tab 或点了模型）：跟着游戏走
+    cur = c.name; playing = null; loadAnims();
   }
   if (cur && !models.some(m => m.name === cur)) cur = null;
   // 按场景里的顺序编号，同名模型也能分清（删掉一个后面的会往前补）
@@ -549,18 +549,26 @@ $('#models').onclick = e => {
 
 // 插件的 del 只删当前选中的模型：先选中要删的，删完再选回原来的
 async function delModel(name) {
-  const keep = cur !== name ? cur : null;
-  await cmd(`sel ${name}`, true);
-  const gi = models.findIndex(x => x.name === name);
-  await cmd('del', true);
-  log(`已删除 ${gi < 0 ? name : `${modelName(models[gi])} #${gi + 1}`}`);
-  delete labels[name];
-  if (keep) await cmd(`sel ${keep}`, true);
-  else { cur = null; clearCur(); }
+  uiBusy++;   // 删除要临时选中别的模型，期间不要被“跟着游戏走”的定时刷新带偏
+  try {
+    const keep = cur !== name ? cur : null;
+    await cmd(`sel ${name}`, true);
+    const gi = models.findIndex(x => x.name === name);
+    await cmd('del', true);
+    log(`已删除 ${gi < 0 ? name : `${modelName(models[gi])} #${gi + 1}`}`);
+    delete labels[name];
+    if (keep) await cmd(`sel ${keep}`, true);
+    else { cur = null; clearCur(); }
+  } finally { uiBusy--; }
   refreshModels();
 }
 
+let uiBusy = 0;
 async function selectModel(name, fresh, scale) {
+  uiBusy++;
+  try { await selectModelInner(name, fresh, scale); } finally { uiBusy--; }
+}
+async function selectModelInner(name, fresh, scale) {
   cur = name; playing = null;
   if (animPaused) { animPaused = false; cmd('aresume', true); }
   await cmd(`sel ${name}`, true);
@@ -601,9 +609,26 @@ async function loadAnims() {
     const path = (models.find(m => m.name === mine) || {}).path || '';
     const id = (path.split(/[\\/]/).pop() || '').replace(/\.cct$/i, '');
     const { aliases } = await call('/api/aliases', { id });
-    if (cur !== mine || !aliases) return;
-    animAlias = aliases; renderAnims(allAnims.length ? '选择动画' : '这个模型没有动画');
+    if (cur !== mine) return;
+    if (aliases) { animAlias = aliases; renderAnims(allAnims.length ? '选择动画' : '这个模型没有动画'); }   // 没有重复表就只显示全部
   } catch (e) { if (cur === mine && !allAnims.length) setAnims([], e.message); }
+  if (cur === mine) restoreAnim();
+}
+// 切换模型再切回来：游戏里这个模型还在播之前选的动画，向插件问出来，下拉框、速度、循环都跟着显示
+async function restoreAnim() {
+  const mine = cur;
+  const st = parseAnimPos(await cmd('apos', true));
+  if (cur !== mine || !st || !st.name || !allAnims.includes(st.name)) return;
+  animSpeed = st.speed; animLoop = st.loop; animPaused = st.paused;
+  $('#animSpeed').textContent = `${animSpeed}x`;
+  $('#animSpeed').setAttribute('aria-label', `播放速度：${animSpeed} 倍，点击切换`);
+  $('#animLoop').classList.toggle('on', !!animLoop);
+  $('#animLoop').setAttribute('aria-pressed', String(!!animLoop));
+  if (animAlias[st.name] && hideDup) hideDup = false;   // 在播的是被隐藏的重复项，就先显示所有
+  renderAnims();
+  $('#animSel').value = st.name;
+  playing = st.name; animSync = null;
+  pollAnimPos();
 }
 $('#animDup').onclick = () => {
   const prev = $('#animSel').value;
@@ -656,8 +681,8 @@ function showAnimPos(info) {
   pb.title = pb.ariaLabel = animPaused ? '继续' : '暂停';
 }
 function parseAnimPos(text) {
-  const m = /cur=(-?\d+) frames=(\d+) dur=([\d.]+) paused=(\d)/.exec(text || '');
-  return m ? { cur: +m[1], frames: +m[2], dur: +m[3], paused: m[4] === '1' } : null;
+  const m = /name=(\S*) speed=([\d.]+) loop=(\d) cur=(-?\d+) frames=(\d+) dur=([\d.]+) paused=(\d)/.exec(text || '');
+  return m ? { name: m[1], speed: +m[2], loop: +m[3], cur: +m[4], frames: +m[5], dur: +m[6], paused: m[7] === '1' } : null;
 }
 async function pollAnimPos() {
   if (!playing || !cur) { showAnimPos(null); return; }
@@ -666,6 +691,8 @@ async function pollAnimPos() {
   showAnimPos(info);
 }
 setInterval(() => { if (playing && cur && ready && !progDrag && !document.hidden) pollAnimPos(); }, 250);
+// 游戏里按 Tab 切换、或直接点模型时，网页的选中跟着变
+setInterval(() => { if (ready && scene && !document.hidden && !mapLoading && !uiBusy) refreshModels(); }, 1500);
 $('#animPlay').onclick = async () => {
   animPaused = !animPaused;
   await cmd(animPaused ? 'apause' : 'aresume', true);
